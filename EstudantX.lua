@@ -3996,7 +3996,7 @@ function MultiHub.Finish()
 	if current then
 		MultiHub.Notify("Estudant Project X", "Loaded in " .. current.Name)
 	else
-		MultiHub.Notify("Estudant Project X", "Game not supported yet")
+		MultiHub.Notify("Estudant Project X", "Not supported yet • PlaceId " .. tostring(game.PlaceId) .. " • GameId " .. tostring(game.GameId))
 	end
 end
 
