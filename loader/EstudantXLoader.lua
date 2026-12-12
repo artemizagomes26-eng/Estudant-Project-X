@@ -1,7 +1,7 @@
 local G = (getgenv and getgenv()) or _G
 local NAME = "Estudant Project X"
 local VERSION = "1.0.0"
-local RAW_URL = "https://gist.githubusercontent.com/artemizagomes26-eng/005498b83eb44d5524bf9147fba4d521/raw/EstudantX.lua"
+local RAW_URL = "https://raw.githubusercontent.com/artemizagomes26-eng/Estudant-Project-X/main/EstudantX.lua"
 local URL = G.EstudantXUrl or RAW_URL
 
 local function pickRequest()
