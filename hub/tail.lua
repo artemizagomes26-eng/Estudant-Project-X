@@ -13,7 +13,7 @@ function MultiHub.Finish()
 		games:AddParagraph({ Title = def.Name, Content = "PlaceId " .. table.concat(ids, ", ") })
 	end
 	MultiHub.RefreshHome()
-	local current = MultiHub.Games[tostring(game.PlaceId)]
+	local current = MultiHub.CurrentDef()
 	if current then
 		MultiHub.Notify("Estudant Project X", "Loaded in " .. current.Name)
 	else

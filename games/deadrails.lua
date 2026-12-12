@@ -901,6 +901,7 @@ end
 
 MultiHub.RegisterGame({ 100070210717024 }, {
 	Name = "Dead Rails OLD",
+	GameIds = { 10206111727 },
 	Build = function(tab)
 		local statusPara
 

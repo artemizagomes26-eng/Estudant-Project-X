@@ -1,4 +1,4 @@
--- Estudant Project X v1.0.0
+-- Estudant Project X v1.0.1
 if not getgenv then
 	function getgenv()
 		return _G
@@ -2486,10 +2486,24 @@ uniInfo:AddParagraph({ Title = "PlaceId", Content = tostring(game.PlaceId) })
 uniInfo:AddParagraph({ Title = "GameId", Content = tostring(game.GameId) })
 uniInfo:AddParagraph({ Title = "Executor HTTP", Content = MultiHub.HasHttp() and "Available" or "Blocked" })
 
+function MultiHub.CurrentDef()
+	local byPlace = MultiHub.Games[tostring(game.PlaceId)]
+	if byPlace then
+		return byPlace
+	end
+	return MultiHub.Games["gid:" .. tostring(game.GameId)]
+end
+
 function MultiHub.IsCurrent(def)
 	local pid = tostring(game.PlaceId)
 	for _, id in ipairs(def.PlaceIds or {}) do
 		if tostring(id) == pid then
+			return true
+		end
+	end
+	local gid = tostring(game.GameId)
+	for _, id in ipairs(def.GameIds or {}) do
+		if tostring(id) == gid then
 			return true
 		end
 	end
@@ -2498,12 +2512,11 @@ end
 
 function MultiHub.RefreshHome()
 	pcall(function()
-		local pid = tostring(game.PlaceId)
-		local def = MultiHub.Games[pid]
+		local def = MultiHub.CurrentDef()
 		if def then
-			homeGamePara:Set({ Title = "Detected Game", Content = def.Name .. " • PlaceId " .. pid })
+			homeGamePara:Set({ Title = "Detected Game", Content = def.Name .. " • PlaceId " .. tostring(game.PlaceId) .. " • GameId " .. tostring(game.GameId) })
 		else
-			homeGamePara:Set({ Title = "Detected Game", Content = "Not registered • PlaceId " .. pid })
+			homeGamePara:Set({ Title = "Detected Game", Content = "Not registered • PlaceId " .. tostring(game.PlaceId) .. " • GameId " .. tostring(game.GameId) })
 		end
 		local names = {}
 		for _, g in ipairs(MultiHub.GameList) do
@@ -2520,8 +2533,12 @@ function MultiHub.RegisterGame(placeIds, def)
 	def = def or {}
 	def.Name = def.Name or "Game"
 	def.PlaceIds = placeIds
+	def.GameIds = def.GameIds or {}
 	for _, id in ipairs(placeIds) do
 		MultiHub.Games[tostring(id)] = def
+	end
+	for _, id in ipairs(def.GameIds) do
+		MultiHub.Games["gid:" .. tostring(id)] = def
 	end
 	table.insert(MultiHub.GameList, def)
 	if MultiHub.IsCurrent(def) and not def.Tab then
@@ -3444,6 +3461,7 @@ end
 
 MultiHub.RegisterGame({ 100070210717024 }, {
 	Name = "Dead Rails OLD",
+	GameIds = { 10206111727 },
 	Build = function(tab)
 		local statusPara
 
@@ -3974,7 +3992,7 @@ function MultiHub.Finish()
 		games:AddParagraph({ Title = def.Name, Content = "PlaceId " .. table.concat(ids, ", ") })
 	end
 	MultiHub.RefreshHome()
-	local current = MultiHub.Games[tostring(game.PlaceId)]
+	local current = MultiHub.CurrentDef()
 	if current then
 		MultiHub.Notify("Estudant Project X", "Loaded in " .. current.Name)
 	else
