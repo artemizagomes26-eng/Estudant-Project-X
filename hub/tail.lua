@@ -1,10 +1,10 @@
 function MultiHub.Finish()
-	local about = Window:CreateTab({ Name = "Sobre" })
+	local about = Window:CreateTab({ Name = "About" })
 	local info = about:AddSection("Estudant Project X", true)
-	info:AddParagraph({ Title = "Versão", Content = MultiHub.Version })
+	info:AddParagraph({ Title = "Version", Content = MultiHub.Version })
 	info:AddParagraph({ Title = "UI", Content = "Speed Hub X 5.0.0" })
-	info:AddParagraph({ Title = "Jogos", Content = "Dead Rails OLD" })
-	local games = about:AddSection("Jogos suportados", true)
+	info:AddParagraph({ Title = "Games", Content = "Dead Rails OLD" })
+	local games = about:AddSection("Supported Games", true)
 	for _, def in ipairs(MultiHub.GameList) do
 		local ids = {}
 		for _, id in ipairs(def.PlaceIds or {}) do
@@ -15,9 +15,9 @@ function MultiHub.Finish()
 	MultiHub.RefreshHome()
 	local current = MultiHub.Games[tostring(game.PlaceId)]
 	if current then
-		MultiHub.Notify("Estudant Project X", "Carregado em " .. current.Name)
+		MultiHub.Notify("Estudant Project X", "Loaded in " .. current.Name)
 	else
-		MultiHub.Notify("Estudant Project X", "Jogo não suportado ainda")
+		MultiHub.Notify("Estudant Project X", "Game not supported yet")
 	end
 end
 

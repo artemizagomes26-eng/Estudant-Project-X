@@ -93,24 +93,24 @@ local function copyText(text)
 end
 
 local function rejoin()
-	MultiHub.Notify("Servidor", "Reentrando no servidor atual")
+	MultiHub.Notify("Server", "Rejoining current server")
 	pcall(function()
 		HTeleport:TeleportToPlaceInstance(game.PlaceId, game.JobId, HPlayer)
 	end)
 end
 
 local function serverHop()
-	MultiHub.Notify("Server Hop", "Buscando servidor...")
+	MultiHub.Notify("Server Hop", "Looking for a server...")
 	local body = MultiHub.HttpGet("https://games.roblox.com/v1/games/" .. tostring(game.PlaceId) .. "/servers/Public?limit=100&sortOrder=Desc")
 	if not body then
-		MultiHub.Notify("Server Hop", "Seu executor bloqueou HTTP. Use Rejoin.")
+		MultiHub.Notify("Server Hop", "Your executor blocked HTTP. Use Rejoin.")
 		return
 	end
 	local ok, data = pcall(function()
 		return HHttp:JSONDecode(body)
 	end)
 	if not ok or type(data) ~= "table" or type(data.data) ~= "table" then
-		MultiHub.Notify("Server Hop", "Falha ao listar servidores")
+		MultiHub.Notify("Server Hop", "Failed to list servers")
 		return
 	end
 	local jobs = {}
@@ -120,7 +120,7 @@ local function serverHop()
 		end
 	end
 	if #jobs == 0 then
-		MultiHub.Notify("Server Hop", "Nenhum servidor livre encontrado")
+		MultiHub.Notify("Server Hop", "No free server found")
 		return
 	end
 	pcall(function()
@@ -154,7 +154,7 @@ end
 
 local Window = Speed_Library:CreateWindow({
 	"Estudant Project X",
-	"v" .. MultiHub.Version .. " • Multi Jogo",
+	"v" .. MultiHub.Version .. " • Multi Game",
 	132,
 	UDim2.fromOffset(570, 350),
 })
@@ -210,46 +210,46 @@ if hubGui then
 	end)
 end
 
-local HomeTab = Window:CreateTab({ Name = "Início" })
+local HomeTab = Window:CreateTab({ Name = "Home" })
 local homeStatus = HomeTab:AddSection("Status", true)
-local homeGamePara = homeStatus:AddParagraph({ Title = "Jogo detectado", Content = "Verificando..." })
-local homeProjectPara = homeStatus:AddParagraph({ Title = "Projeto", Content = "Estudant Project X • v" .. MultiHub.Version })
-local homeList = HomeTab:AddSection("Jogos compatíveis", true)
-local homeListPara = homeList:AddParagraph({ Title = "Lista", Content = "Carregando..." })
-local homeActions = HomeTab:AddSection("Ações rápidas", true)
-homeActions:AddButton({ Title = "Rejoin", Content = "Voltar ao mesmo servidor", Callback = rejoin })
-homeActions:AddButton({ Title = "Copiar PlaceId", Content = "ID deste jogo", Callback = function()
+local homeGamePara = homeStatus:AddParagraph({ Title = "Detected Game", Content = "Checking..." })
+local homeProjectPara = homeStatus:AddParagraph({ Title = "Project", Content = "Estudant Project X • v" .. MultiHub.Version })
+local homeList = HomeTab:AddSection("Supported Games", true)
+local homeListPara = homeList:AddParagraph({ Title = "List", Content = "Loading..." })
+local homeActions = HomeTab:AddSection("Quick Actions", true)
+homeActions:AddButton({ Title = "Rejoin", Content = "Back to the same server", Callback = rejoin })
+homeActions:AddButton({ Title = "Copy PlaceId", Content = "This game id", Callback = function()
 	if copyText(game.PlaceId) then
-		MultiHub.Notify("Copiado", tostring(game.PlaceId))
+		MultiHub.Notify("Copied", tostring(game.PlaceId))
 	else
 		MultiHub.Notify("PlaceId", tostring(game.PlaceId))
 	end
 end })
 
 local UnivTab = Window:CreateTab({ Name = "Universal" })
-local uniServer = UnivTab:AddSection("Servidor", true)
-uniServer:AddButton({ Title = "Rejoin", Content = "Voltar ao mesmo servidor", Callback = rejoin })
-uniServer:AddButton({ Title = "Server Hop", Content = "Trocar de servidor", Callback = serverHop })
-uniServer:AddButton({ Title = "Copiar JobId", Content = "ID do servidor atual", Callback = function()
+local uniServer = UnivTab:AddSection("Server", true)
+uniServer:AddButton({ Title = "Rejoin", Content = "Back to the same server", Callback = rejoin })
+uniServer:AddButton({ Title = "Server Hop", Content = "Switch servers", Callback = serverHop })
+uniServer:AddButton({ Title = "Copy JobId", Content = "Current server id", Callback = function()
 	if copyText(game.JobId) then
-		MultiHub.Notify("Copiado", "JobId copiado")
+		MultiHub.Notify("Copied", "JobId copied")
 	else
 		MultiHub.Notify("JobId", tostring(game.JobId))
 	end
 end })
 
 local uniVisual = UnivTab:AddSection("Visual", true)
-uniVisual:AddToggle({ Title = "Fullbright", Content = "Clareia o mapa", Default = false, Callback = setFullbright })
-uniVisual:AddSlider({ Title = "FPS Cap", Content = "limite de quadros", Increment = 10, Min = 30, Max = 360, Default = 60, Callback = function(v)
+uniVisual:AddToggle({ Title = "Fullbright", Content = "Brighten the map", Default = false, Callback = setFullbright })
+uniVisual:AddSlider({ Title = "FPS Cap", Content = "frame limit", Increment = 10, Min = 30, Max = 360, Default = 60, Callback = function(v)
 	if type(setfpscap) == "function" then
 		pcall(setfpscap, v)
 	end
 end })
 
-local uniInfo = UnivTab:AddSection("Informações", true)
+local uniInfo = UnivTab:AddSection("Info", true)
 uniInfo:AddParagraph({ Title = "PlaceId", Content = tostring(game.PlaceId) })
 uniInfo:AddParagraph({ Title = "GameId", Content = tostring(game.GameId) })
-uniInfo:AddParagraph({ Title = "HTTP do executor", Content = MultiHub.HasHttp() and "Disponível" or "Bloqueado" })
+uniInfo:AddParagraph({ Title = "Executor HTTP", Content = MultiHub.HasHttp() and "Available" or "Blocked" })
 
 function MultiHub.IsCurrent(def)
 	local pid = tostring(game.PlaceId)
@@ -266,15 +266,15 @@ function MultiHub.RefreshHome()
 		local pid = tostring(game.PlaceId)
 		local def = MultiHub.Games[pid]
 		if def then
-			homeGamePara:Set({ Title = "Jogo detectado", Content = def.Name .. " • PlaceId " .. pid })
+			homeGamePara:Set({ Title = "Detected Game", Content = def.Name .. " • PlaceId " .. pid })
 		else
-			homeGamePara:Set({ Title = "Jogo detectado", Content = "Não registrado • PlaceId " .. pid })
+			homeGamePara:Set({ Title = "Detected Game", Content = "Not registered • PlaceId " .. pid })
 		end
 		local names = {}
 		for _, g in ipairs(MultiHub.GameList) do
 			table.insert(names, "• " .. g.Name)
 		end
-		homeListPara:Set({ Title = "Lista", Content = #names > 0 and table.concat(names, "\n") or "Nenhum jogo registrado ainda" })
+		homeListPara:Set({ Title = "List", Content = #names > 0 and table.concat(names, "\n") or "No games registered yet" })
 	end)
 end
 
@@ -283,7 +283,7 @@ function MultiHub.RegisterGame(placeIds, def)
 		placeIds = { placeIds }
 	end
 	def = def or {}
-	def.Name = def.Name or "Jogo"
+	def.Name = def.Name or "Game"
 	def.PlaceIds = placeIds
 	for _, id in ipairs(placeIds) do
 		MultiHub.Games[tostring(id)] = def
@@ -296,7 +296,7 @@ function MultiHub.RegisterGame(placeIds, def)
 			local ok, err = pcall(def.Build, tab, MultiHub)
 			if not ok then
 				warn("[EstudantX] " .. def.Name .. ": " .. tostring(err))
-				MultiHub.Notify(def.Name, "Erro: " .. tostring(err))
+				MultiHub.Notify(def.Name, "Error: " .. tostring(err))
 			end
 		end
 	end
