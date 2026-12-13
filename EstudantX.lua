@@ -1,4 +1,4 @@
--- Estudant Project X v1.0.1
+-- Estudant Project X v1.2.5
 if not getgenv then
 	function getgenv()
 		return _G
@@ -29,15 +29,12 @@ local Custom = {} do
 
   function Custom:Create(Name, Properties, Parent)
     local _instance = Instance.new(Name)
-
     for i, v in pairs(Properties) do
       _instance[i] = v
     end
-
     if Parent then
       _instance.Parent = Parent
     end
-
     return _instance
   end
 
@@ -67,7 +64,7 @@ local function OpenClose()
     Visible = false,
   }, ScreenGui)
 
-  local UICorner = Custom:Create("UICorner", {
+  Custom:Create("UICorner", {
     Name = "MainCorner",
     CornerRadius = UDim.new(0, 9),
   }, Close_ImageButton)
@@ -84,7 +81,6 @@ local function OpenClose()
       dragging = true
       dragStart = input.Position
       startPos = Close_ImageButton.Position
-
       input.Changed:Connect(function()
         if input.UserInputState == Enum.UserInputState.End then
           dragging = false
@@ -106,31 +102,24 @@ local Open_Close = OpenClose()
 
 local function MakeDraggable(topbarobject, object)
   local dragging, dragStart, startPos = false, nil, nil
-
   local function UpdatePos(input)
     local scale = 1
     local parent = object.Parent
     local uiScale = parent and parent:FindFirstChildOfClass("UIScale")
     if uiScale then scale = uiScale.Scale end
     local delta = (input.Position - dragStart) / scale
-    local newPos = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    object.Position = newPos
+    object.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
   end
-
   topbarobject.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
       dragging = true
       dragStart = input.Position
       startPos = object.Position
-
       input.Changed:Connect(function()
-        if input.UserInputState == Enum.UserInputState.End then
-          dragging = false
-        end
+        if input.UserInputState == Enum.UserInputState.End then dragging = false end
       end)
     end
   end)
-
   topbarobject.InputChanged:Connect(function(input)
     if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
       UpdatePos(input)
@@ -141,37 +130,29 @@ end
 function CircleClick(Button, X, Y)
 	task.spawn(function()
 		Button.ClipsDescendants = true
-		
 		local Circle = Instance.new("ImageLabel")
 		Circle.Image = "rbxassetid://106471194043211"
 		Circle.ImageColor3 = Color3.fromRGB(80, 80, 80)
-		Circle.ImageTransparency = 0.8999999761581421
+		Circle.ImageTransparency = 0.9
 		Circle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 		Circle.BackgroundTransparency = 1
 		Circle.ZIndex = 10
 		Circle.Name = "Circle"
 		Circle.Parent = Button
-		
 		local NewX = X - Button.AbsolutePosition.X
 		local NewY = Y - Button.AbsolutePosition.Y
 		Circle.Position = UDim2.new(0, NewX, 0, NewY)
-
 		local Size = math.max(Button.AbsoluteSize.X, Button.AbsoluteSize.Y) * 1.5
-
-		local Time = 0.5
-		local TweenInfo = TweenInfo.new(Time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-
-		local Tween = TweenService:Create(Circle, TweenInfo, {
+		local TweenInfo_ = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		local Tween = TweenService:Create(Circle, TweenInfo_, {
 			Size = UDim2.new(0, Size, 0, Size),
 			Position = UDim2.new(0.5, -Size/2, 0.5, -Size/2)
 		})
-		
 		Tween:Play()
-		
 		Tween.Completed:Connect(function()
 			for i = 1, 10 do
 				Circle.ImageTransparency = Circle.ImageTransparency + 0.01
-				wait(Time / 10)
+				wait(0.05)
 			end
 			Circle:Destroy()
 		end)
@@ -209,11 +190,9 @@ function Speed_Library:SetNotification(Config)
   NotificationLayout.ChildRemoved:Connect(function()
     Count = 0
     local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
-    
     for _, v in ipairs(NotificationLayout:GetChildren()) do
       local NewPOS = UDim2.new(0, 0, 1, -((v.Size.Y.Offset + 12) * Count))
-      local tween = TweenService:Create(v, tweenInfo, {Position = NewPOS})
-      tween:Play()
+      TweenService:Create(v, tweenInfo, {Position = NewPOS}):Play()
       Count = Count + 1
     end
   end)
@@ -225,7 +204,6 @@ function Speed_Library:SetNotification(Config)
 
   local NotificationFrame = Custom:Create("Frame", {
     BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
     BorderSizePixel = 0,
     Size = UDim2.new(1, 0, 0, 150),
     Name = "NotificationFrame",
@@ -236,131 +214,54 @@ function Speed_Library:SetNotification(Config)
 
   local NotificationFrameReal = Custom:Create("Frame", {
     BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
     BorderSizePixel = 0,
     Position = UDim2.new(0, 400, 0, 0),
     Size = UDim2.new(1, 0, 1, 0),
     Name = "NotificationFrameReal"
   }, NotificationFrame)
 
-  Custom:Create("UICorner", {
-    CornerRadius = UDim.new(0, 8)
-  }, NotificationFrameReal)
+  Custom:Create("UICorner", { CornerRadius = UDim.new(0, 8) }, NotificationFrameReal)
 
-  local DropShadowHolder = Custom:Create("Frame", {
-    BackgroundTransparency = 1,
-    BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 1, 0),
-    ZIndex = 0,
-    Name = "DropShadowHolder",
-    Parent = NotificationFrameReal
-  })
-
-  local DropShadow = Custom:Create("ImageLabel", {
-    Image = "",
-    ImageColor3 = Color3.fromRGB(0, 0, 0),
-    ImageTransparency = 0.5,
-    ScaleType = Enum.ScaleType.Slice,
-    SliceCenter = Rect.new(49, 49, 450, 450),
-    AnchorPoint = Vector2.new(0.5, 0.5),
-    BackgroundTransparency = 1,
-    BorderSizePixel = 0,
-    Position = UDim2.new(0.5, 0, 0.5, 0),
-    Size = UDim2.new(1, 47, 1, 47),
-    ZIndex = 0,
-    Name = "DropShadow",
-    Parent = DropShadowHolder
-  })
- 
   local Top = Custom:Create("Frame", {
     BackgroundColor3 = Color3.fromRGB(0, 0, 0),
     BackgroundTransparency = 0.999,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
     BorderSizePixel = 0,
     Size = UDim2.new(1, 0, 0, 36),
-    Name = "Top",
-    Parent = NotificationFrameReal
-  })
+    Name = "Top"
+  }, NotificationFrameReal)
 
   local TextLabel = Custom:Create("TextLabel", {
-    Font = Enum.Font.GothamBold,
-    Text = Title,
-    TextColor3 = Color3.fromRGB(255, 255, 255),
-    TextSize = 14,
+    Font = Enum.Font.GothamBold, Text = Title,
+    TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 14,
     TextXAlignment = Enum.TextXAlignment.Left,
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.999,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 1, 0),
-    Position = UDim2.new(0, 10, 0, 0),
-    Parent = Top
-  })
-
-  Custom:Create("UIStroke", {
-    Color = Color3.fromRGB(255, 255, 255),
-    Thickness = 0.3,
-    Parent = TextLabel
-  })
-
-  Custom:Create("UICorner", {
-    Parent = Top,
-    CornerRadius = UDim.new(0, 5)
-  })
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0, 10, 0, 0),
+  }, Top)
 
   local TextLabel1 = Custom:Create("TextLabel", {
-    Font = Enum.Font.GothamBold,
-    Text = Description,
-    TextColor3 = Custom.ColorRGB,
-    TextSize = 14,
+    Font = Enum.Font.GothamBold, Text = Description,
+    TextColor3 = Custom.ColorRGB, TextSize = 14,
     TextXAlignment = Enum.TextXAlignment.Left,
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.999,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 1, 0),
-    Position = UDim2.new(0, TextLabel.TextBounds.X + 15, 0, 0),
-    Parent = Top
-  })
-
-  Custom:Create("UIStroke", {
-    Color = Custom.ColorRGB,
-    Thickness = 0.4,
-    Parent = TextLabel1
-  })
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0, TextLabel.TextBounds.X + 15, 0, 0),
+  }, Top)
 
   local Close = Custom:Create("TextButton", {
-    Font = Enum.Font.SourceSans,
-    Text = "X",
-    TextColor3 = Color3.fromRGB(255, 255, 255),
-    TextSize = 18,
+    Font = Enum.Font.SourceSans, Text = "X",
+    TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 18,
     AnchorPoint = Vector2.new(1, 0.5),
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.999,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Position = UDim2.new(1, -5, 0.5, 0),
-    Size = UDim2.new(0, 25, 0, 25),
-    Name = "Close",
-    Parent = Top
-  })
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Position = UDim2.new(1, -5, 0.5, 0), Size = UDim2.new(0, 25, 0, 25),
+    Name = "Close"
+  }, Top)
 
   local TextLabel2 = Custom:Create("TextLabel", {
     Font = Enum.Font.GothamBold,
-    TextColor3 = Color3.fromRGB(255, 255, 255),
-    TextSize = 13,
-    Text = Content,
-    TextXAlignment = Enum.TextXAlignment.Left,
-    TextYAlignment = Enum.TextYAlignment.Top,
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.999,
-    TextColor3 = Color3.fromRGB(150, 150, 150),
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Position = UDim2.new(0, 10, 0, 27),
-    Size = UDim2.new(1, -20, 0, 13),
-    Parent = NotificationFrameReal
-  })
+    TextColor3 = Color3.fromRGB(150, 150, 150), TextSize = 13, Text = Content,
+    TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Position = UDim2.new(0, 10, 0, 27), Size = UDim2.new(1, -20, 0, 13)
+  }, NotificationFrameReal)
 
   TextLabel2.Size = UDim2.new(1, -20, 0, 13 + (13 * (TextLabel2.TextBounds.X // TextLabel2.AbsoluteSize.X)))
   TextLabel2.TextWrapped = true
@@ -372,29 +273,19 @@ function Speed_Library:SetNotification(Config)
   end
 
   local Waitted = false
-
   function Notification:Close()
     if Waitted then return false end
     Waitted = true
-
-    local tween = TweenService:Create(NotificationFrameReal,TweenInfo.new(tonumber(Time), Enum.EasingStyle.Back, Enum.EasingDirection.InOut),{Position = UDim2.new(0, 400, 0, 0)})
-    tween:Play()
-
+    TweenService:Create(NotificationFrameReal, TweenInfo.new(tonumber(Time), Enum.EasingStyle.Back, Enum.EasingDirection.InOut), {Position = UDim2.new(0, 400, 0, 0)}):Play()
     task.wait(tonumber(Time) / 1.2)
-
     NotificationFrame:Destroy()
-
     Waitted = false
   end
 
-  Close.Activated:Connect(function()
-    Notification:Close()
-	end)
-
-  TweenService:Create(NotificationFrameReal, TweenInfo.new(tonumber(Time), Enum.EasingStyle.Back, Enum.EasingDirection.InOut), {Position = UDim2.new(0, 0, 0, 0)} ):Play()
+  Close.Activated:Connect(function() Notification:Close() end)
+  TweenService:Create(NotificationFrameReal, TweenInfo.new(tonumber(Time), Enum.EasingStyle.Back, Enum.EasingDirection.InOut), {Position = UDim2.new(0, 0, 0, 0)}):Play()
   task.wait(tonumber(Delay))
   Notification:Close()
-
   return Notification
 end
 
@@ -403,7 +294,6 @@ function Speed_Library:CreateWindow(Config)
   local Description = Config[2] or Config.Description or ""
   local TabWidth = Config[3] or Config["Tab Width"] or 120
   local SizeUi = Config[4] or Config.SizeUi or UDim2.fromOffset(550, 315)
-
   local Funcs = {}
 
   local SpeedHubXGui = Custom:Create("ScreenGui", {
@@ -411,617 +301,316 @@ function Speed_Library:CreateWindow(Config)
   }, RunService:IsStudio() and Player.PlayerGui or (gethui() or cloneref(game:GetService("CoreGui")) or game:GetService("CoreGui")))
 
   local DropShadowHolder = Custom:Create("Frame", {
-    BackgroundTransparency = 1,
-    BorderSizePixel = 0,
-    Size = UDim2.new(0, 455, 0, 350),
-    ZIndex = 0,
-    Name = "DropShadowHolder",
+    BackgroundTransparency = 1, BorderSizePixel = 0,
+    Size = UDim2.new(0, 455, 0, 350), ZIndex = 0, Name = "DropShadowHolder",
     Position = UDim2.new(0, (SpeedHubXGui.AbsoluteSize.X // 2 - 455 // 2), 0, (SpeedHubXGui.AbsoluteSize.Y // 2 - 350 // 2))
   }, SpeedHubXGui)
 
   local DropShadow = Custom:Create("ImageLabel", {
-    Image = "",
-    ImageColor3 = Color3.fromRGB(15, 15, 15),
-    ImageTransparency = 0.5,
-    ScaleType = Enum.ScaleType.Slice,
-    SliceCenter = Rect.new(49, 49, 450, 450),
-    AnchorPoint = Vector2.new(0.5, 0.5),
-    BackgroundTransparency = 1,
-    BorderSizePixel = 0,
-    Position = UDim2.new(0.5, 0, 0.5, 0),
-    Size = SizeUi,
-    ZIndex = 0,
-    Name = "DropShadow"
+    Image = "", ImageColor3 = Color3.fromRGB(15, 15, 15), ImageTransparency = 0.5,
+    ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450),
+    AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, BorderSizePixel = 0,
+    Position = UDim2.new(0.5, 0, 0.5, 0), Size = SizeUi, ZIndex = 0, Name = "DropShadow"
   }, DropShadowHolder)
 
   local Main = Custom:Create("Frame", {
-    AnchorPoint = Vector2.new(0.5, 0.5),
-    BackgroundColor3 = Color3.fromRGB(15, 15, 15),
-    BackgroundTransparency = 0.1,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Position = UDim2.new(0.5, 0, 0.5, 0),
-    Size = SizeUi,
-    Name = "Main"
+    AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(15, 15, 15),
+    BackgroundTransparency = 0.1, BorderSizePixel = 0,
+    Position = UDim2.new(0.5, 0, 0.5, 0), Size = SizeUi, Name = "Main"
   }, DropShadow)
 
   Custom:Create("UICorner", {}, Main)
-
-  Custom:Create("UIStroke", {
-    Color = Color3.fromRGB(50, 50, 50),
-    Thickness = 1.6
-  }, Main)
+  Custom:Create("UIStroke", { Color = Color3.fromRGB(50, 50, 50), Thickness = 1.6 }, Main)
 
   local Top = Custom:Create("Frame", {
-    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-    BackgroundTransparency = 0.9990000128746033,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 0, 38),
-    Name = "Top"
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 0, 38), Name = "Top"
   }, Main)
 
   local TextLabel = Custom:Create("TextLabel", {
-    Font = Enum.Font.GothamBold,
-    Text = Title,
-    TextColor3 = Color3.fromRGB(255, 255, 255),
-    TextSize = 14,
-    TextXAlignment = Enum.TextXAlignment.Left,
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.9990000128746033,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Size = UDim2.new(1, -100, 1, 0),
-    Position = UDim2.new(0, 10, 0, 0)
+    Font = Enum.Font.GothamBold, Text = Title, TextColor3 = Color3.fromRGB(255, 255, 255),
+    TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left,
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Size = UDim2.new(1, -100, 1, 0), Position = UDim2.new(0, 10, 0, 0)
   }, Top)
 
   Custom:Create("UICorner", {}, Top)
 
   local TextLabel1 = Custom:Create("TextLabel", {
-    Font = Enum.Font.GothamBold,
-    Text = Description,
-    TextColor3 = Custom.ColorRGB,
-    TextSize = 14,
-    TextXAlignment = Enum.TextXAlignment.Left,
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.9990000128746033,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
+    Font = Enum.Font.GothamBold, Text = Description, TextColor3 = Custom.ColorRGB,
+    TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left,
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
     Size = UDim2.new(1, -(TextLabel.TextBounds.X + 104), 1, 0),
     Position = UDim2.new(0, TextLabel.TextBounds.X + 15, 0, 0)
   }, Top)
 
-  Custom:Create("UIStroke", {
-    Color = Custom.ColorRGB,
-    Thickness = 0.4
-  }, TextLabel1)
+  Custom:Create("UIStroke", { Color = Custom.ColorRGB, Thickness = 0.4 }, TextLabel1)
 
   local Close = Custom:Create("TextButton", {
-    Font = Enum.Font.SourceSans,
-    Text = "X",
-    TextColor3 = Color3.fromRGB(255, 255, 255),
-    TextSize = 18,
-    AnchorPoint = Vector2.new(1, 0.5),
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.9990000128746033,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Position = UDim2.new(1, -8, 0.5, 0),
-    Size = UDim2.new(0, 25, 0, 25),
-    Name = "Close"
+    Font = Enum.Font.SourceSans, Text = "X", TextColor3 = Color3.fromRGB(255, 255, 255),
+    TextSize = 18, AnchorPoint = Vector2.new(1, 0.5),
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.new(0, 25, 0, 25), Name = "Close"
   }, Top)
 
   local Min = Custom:Create("TextButton", {
-    Font = Enum.Font.SourceSans,
-    Text = "-", 
-    TextColor3 = Color3.fromRGB(255, 255, 255),
-    TextSize = 18,
-    AnchorPoint = Vector2.new(1, 0.5),
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.9990000128746033,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Position = UDim2.new(1, -42, 0.5, 0),
-    Size = UDim2.new(0, 25, 0, 25),
-    Name = "Min"
-}, Top)
+    Font = Enum.Font.SourceSans, Text = "-", TextColor3 = Color3.fromRGB(255, 255, 255),
+    TextSize = 18, AnchorPoint = Vector2.new(1, 0.5),
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Position = UDim2.new(1, -42, 0.5, 0), Size = UDim2.new(0, 25, 0, 25), Name = "Min"
+  }, Top)
 
   local LayersTab = Custom:Create("Frame", {
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.9990000128746033,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Position = UDim2.new(0, 9, 0, 50),
-    Size = UDim2.new(0, TabWidth, 1, -59),
-    Name = "LayersTab"
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Position = UDim2.new(0, 9, 0, 50), Size = UDim2.new(0, TabWidth, 1, -59), Name = "LayersTab"
   }, Main)
 
-  Custom:Create("UICorner", {
-    CornerRadius = UDim.new(0, 2)
-  }, LayersTab)
+  Custom:Create("UICorner", { CornerRadius = UDim.new(0, 2) }, LayersTab)
 
   Custom:Create("Frame", {
-    AnchorPoint = Vector2.new(0.5, 0),
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.85,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Position = UDim2.new(0.5, 0, 0, 38),
-    Size = UDim2.new(1, 0, 0, 1),
-    Name = "DecideFrame"
+    AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BackgroundTransparency = 0.85, BorderSizePixel = 0,
+    Position = UDim2.new(0.5, 0, 0, 38), Size = UDim2.new(1, 0, 0, 1), Name = "DecideFrame"
   }, Main)
 
   local Layers = Custom:Create("Frame", {
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.9990000128746033,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
     Position = UDim2.new(0, TabWidth + 18, 0, 50),
-    Size = UDim2.new(1, -(TabWidth + 9 + 18), 1, -59),
-    Name = "Layers"
+    Size = UDim2.new(1, -(TabWidth + 9 + 18), 1, -59), Name = "Layers"
   }, Main)
 
-  Custom:Create("UICorner", {
-    CornerRadius = UDim.new(0, 2)
-  }, Layers)
+  Custom:Create("UICorner", { CornerRadius = UDim.new(0, 2) }, Layers)
 
   local NameTab = Custom:Create("TextLabel", {
-    Font = Enum.Font.GothamBold,
-    Text = "",
-    TextColor3 = Color3.fromRGB(255, 255, 255),
-    TextSize = 24,
-    TextWrapped = true,
-    TextXAlignment = Enum.TextXAlignment.Left,
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.9990000128746033,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 0, 30),
-    Name = "NameTab"
+    Font = Enum.Font.GothamBold, Text = "", TextColor3 = Color3.fromRGB(255, 255, 255),
+    TextSize = 24, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 0, 30), Name = "NameTab"
   }, Layers)
 
   local LayersReal = Custom:Create("Frame", {
-    AnchorPoint = Vector2.new(0, 1),
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.9990000128746033,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    ClipsDescendants = true,
-    Position = UDim2.new(0, 0, 1, 0),
-    Size = UDim2.new(1, 0, 1, -33),
-    Name = "LayersReal"
+    AnchorPoint = Vector2.new(0, 1), BackgroundTransparency = 0.999,
+    BorderSizePixel = 0, ClipsDescendants = true,
+    Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 1, -33), Name = "LayersReal"
   }, Layers)
 
-  local LayersFolder = Custom:Create("Folder", {
-    Name = "LayersFolder"
-  }, LayersReal)
+  local LayersFolder = Custom:Create("Folder", { Name = "LayersFolder" }, LayersReal)
 
   local LayersPageLayout = Custom:Create("UIPageLayout", {
-    SortOrder = Enum.SortOrder.LayoutOrder,
-    Name = "LayersPageLayout",
-    TweenTime = 0.5,
-    EasingDirection = Enum.EasingDirection.InOut,
-    EasingStyle = Enum.EasingStyle.Quad
+    SortOrder = Enum.SortOrder.LayoutOrder, Name = "LayersPageLayout",
+    TweenTime = 0.5, EasingDirection = Enum.EasingDirection.InOut, EasingStyle = Enum.EasingStyle.Quad
   }, LayersFolder)
 
   local ScrollTab = Custom:Create("ScrollingFrame", {
-    CanvasSize = UDim2.new(0, 0, 2.10000002, 0),
-    ScrollBarImageColor3 = Color3.fromRGB(0, 0, 0),
-    ScrollBarThickness = 0,
-    Active = true,
-    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-    BackgroundTransparency = 0.9990000128746033,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 1, -10),
-    Name = "ScrollTab"
+    CanvasSize = UDim2.new(0, 0, 2.1, 0), ScrollBarThickness = 0, Active = true,
+    BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 1, -10), Name = "ScrollTab"
   }, LayersTab)
 
-  local UIListLayout = Custom:Create("UIListLayout", {
-    Padding = UDim.new(0, 0),
-    SortOrder = Enum.SortOrder.LayoutOrder
-  }, ScrollTab)
+  Custom:Create("UIListLayout", { Padding = UDim.new(0, 0), SortOrder = Enum.SortOrder.LayoutOrder }, ScrollTab)
 
   local function UpdateSize()
     local _Total = 0
-
-		for _, v in pairs(ScrollTab:GetChildren()) do
-			if v.Name ~= "UIListLayout" then
-				_Total = _Total + 3 + v.Size.Y.Offset
-			end
-		end
-
-		ScrollTab.CanvasSize = UDim2.new(0, 0, 0, _Total)
+    for _, v in pairs(ScrollTab:GetChildren()) do
+      if v.Name ~= "UIListLayout" then _Total = _Total + 3 + v.Size.Y.Offset end
+    end
+    ScrollTab.CanvasSize = UDim2.new(0, 0, 0, _Total)
   end
 
   ScrollTab.ChildAdded:Connect(UpdateSize)
   ScrollTab.ChildRemoved:Connect(UpdateSize)
 
   Min.Activated:Connect(function()
-		CircleClick(Min, Player:GetMouse().X, Player:GetMouse().Y)
-		DropShadowHolder.Visible = false
-
-		if not Open_Close.Visible then Open_Close.Visible = true end
-	end)
+    CircleClick(Min, Player:GetMouse().X, Player:GetMouse().Y)
+    DropShadowHolder.Visible = false
+    if not Open_Close.Visible then Open_Close.Visible = true end
+  end)
 
   Open_Close.Activated:Connect(function()
-		DropShadowHolder.Visible = true
-		if Open_Close.Visible then Open_Close.Visible = false end
-	end)
+    DropShadowHolder.Visible = true
+    if Open_Close.Visible then Open_Close.Visible = false end
+  end)
 
   Close.Activated:Connect(function()
-		CircleClick(Close, Player:GetMouse().X, Player:GetMouse().Y)
-		DropShadowHolder.Visible = false
-		Open_Close.Visible = true
-	end)
+    CircleClick(Close, Player:GetMouse().X, Player:GetMouse().Y)
+    DropShadowHolder.Visible = false
+    Open_Close.Visible = true
+  end)
 
   DropShadowHolder.Size = UDim2.new(0, 115 + TextLabel.TextBounds.X + 1 + TextLabel1.TextBounds.X, 0, 350)
-	MakeDraggable(Top, DropShadowHolder)
-
-
-  -- /// Blur
+  MakeDraggable(Top, DropShadowHolder)
 
   local MoreBlur = Custom:Create("Frame", {
-    AnchorPoint = Vector2.new(1, 1),
-    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-    BackgroundTransparency = 1,
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    ClipsDescendants = true,
-    Position = UDim2.new(1, 8, 1, 8),
-    Size = UDim2.new(1, 154, 1, 54),
-    Visible = false,
-    Name = "MoreBlur"
+    AnchorPoint = Vector2.new(1, 1), BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+    BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true,
+    Position = UDim2.new(1, 8, 1, 8), Size = UDim2.new(1, 154, 1, 54),
+    Visible = false, Name = "MoreBlur"
   }, Layers)
 
-  local DropShadowHolder1 = Custom:Create("Frame", {
-    BackgroundTransparency = 1,
-    BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 1, 0),
-    ZIndex = 0,
-    Name = "DropShadowHolder"
+  local ConnectButton = Custom:Create("TextButton", {
+    Text = "", BackgroundTransparency = 0.999, BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 1, 0), Name = "ConnectButton"
   }, MoreBlur)
 
-  local DropShadow1 = Custom:Create("ImageLabel", {
-    Image = "",
-    ImageColor3 = Color3.fromRGB(0, 0, 0),
-    ImageTransparency = 0.5,
-    ScaleType = Enum.ScaleType.Slice,
-    SliceCenter = Rect.new(49, 49, 450, 450),
-    AnchorPoint = Vector2.new(0.5, 0.5),
-    BackgroundTransparency = 1,
-    BorderSizePixel = 0,
-    Position = UDim2.new(0.5, 0, 0.5, 0),
-    Size = UDim2.new(1, 35, 1, 35),
-    ZIndex = 0,
-    Name = "DropShadow"
-  }, DropShadowHolder1)
-
-  Custom:Create("UICorner", {}, MoreBlur)
-
-  local ConnectButton = Custom:Create("TextButton", {
-		Font = Enum.Font.SourceSans,
-		Text = "",
-		TextColor3 = Color3.fromRGB(0, 0, 0),
-		TextSize = 14,
-		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-		BackgroundTransparency = 0.999,
-		BorderColor3 = Color3.fromRGB(0, 0, 0),
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 1, 0),
-		Name = "ConnectButton",
-	}, MoreBlur)
-
   local DropdownSelect = Custom:Create("Frame", {
-    AnchorPoint = Vector2.new(1, 0.5),
-    BackgroundColor3 = Color3.fromRGB(30, 30, 30),
-    BorderColor3 = Color3.fromRGB(0, 0, 0),
-    BorderSizePixel = 0,
-    LayoutOrder = 1,
-    Position = UDim2.new(1, 172, 0.5, 0),
-    Size = UDim2.new(0, 160, 1, -16),
-    Name = "DropdownSelect",
-    ClipsDescendants = true,
+    AnchorPoint = Vector2.new(1, 0.5), BackgroundColor3 = Color3.fromRGB(30, 30, 30),
+    BorderSizePixel = 0, LayoutOrder = 1,
+    Position = UDim2.new(1, 172, 0.5, 0), Size = UDim2.new(0, 160, 1, -16),
+    Name = "DropdownSelect", ClipsDescendants = true
   }, MoreBlur)
 
   ConnectButton.Activated:Connect(function()
     if MoreBlur.Visible then
-      local tweenInfo = TweenInfo.new(0.2)
-
-      local _Hide = TweenService:Create(MoreBlur, tweenInfo, {BackgroundTransparency = 0.999})
-      local _Move = TweenService:Create(DropdownSelect, tweenInfo, {Position = UDim2.new(1, 172, 0.5, 0)})
-
-      _Hide:Play()
-      _Move:Play()
-        
+      local ti = TweenInfo.new(0.2)
+      TweenService:Create(MoreBlur, ti, {BackgroundTransparency = 0.999}):Play()
+      TweenService:Create(DropdownSelect, ti, {Position = UDim2.new(1, 172, 0.5, 0)}):Play()
       task.wait(0.2)
       MoreBlur.Visible = false
     end
   end)
 
-  Custom:Create("UICorner", {
-    CornerRadius = UDim.new(0, 3),
-    Parent = DropdownSelect
-  })
-
-  Custom:Create("UIStroke", {
-    Color = Color3.fromRGB(255, 255, 255),
-    Thickness = 2.5,
-    Transparency = 0.8,
-    Parent = DropdownSelect
-  })
+  Custom:Create("UICorner", { CornerRadius = UDim.new(0, 3) }, DropdownSelect)
 
   local DropdownSelectReal = Custom:Create("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-		BackgroundTransparency = 0.999,
-		BorderColor3 = Color3.fromRGB(0, 0, 0),
-		BorderSizePixel = 0,
-		LayoutOrder = 1,
-		Position = UDim2.new(0.5, 0, 0.5, 0),
-		Size = UDim2.new(1, -10, 1, -10),
-		Name = "DropdownSelectReal",
-		Parent = DropdownSelect
-	})
+    AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 0.999,
+    BorderSizePixel = 0, Position = UDim2.new(0.5, 0, 0.5, 0),
+    Size = UDim2.new(1, -10, 1, -10), Name = "DropdownSelectReal"
+  }, DropdownSelect)
 
-  local DropdownFolder = Custom:Create("Folder", {
-		Name = "DropdownFolder",
-		Parent = DropdownSelectReal
-	})
+  local DropdownFolder = Custom:Create("Folder", { Name = "DropdownFolder" }, DropdownSelectReal)
 
   local DropPageLayout = Custom:Create("UIPageLayout", {
-    EasingDirection = Enum.EasingDirection.InOut,
-    EasingStyle = Enum.EasingStyle.Quad,
-    TweenTime = 0.01,
-    SortOrder = Enum.SortOrder.LayoutOrder,
-    Archivable = false,
-    Name = "DropPageLayout",
-    Parent = DropdownFolder
-  })
-
-  -- /// Create Tab
+    EasingDirection = Enum.EasingDirection.InOut, EasingStyle = Enum.EasingStyle.Quad,
+    TweenTime = 0.01, SortOrder = Enum.SortOrder.LayoutOrder, Name = "DropPageLayout"
+  }, DropdownFolder)
 
   local Tabs = {}
   local CountTab = 0
   local CountDropdown = 0
-  function Tabs:CreateTab(Config)
-    local _Name = Config[1] or Config.Name or "" 
-    local Icon = Config[2] or Config.Icon or ""
-    
-    local ScrolLayers = Custom:Create("ScrollingFrame", {
-			ScrollBarImageColor3 = Color3.fromRGB(80, 80, 80),
-			ScrollBarThickness = 0,
-			Active = true,
-			LayoutOrder = CountTab,
-			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-			BackgroundTransparency = 0.999,
-			BorderColor3 = Color3.fromRGB(0, 0, 0),
-			BorderSizePixel = 0,
-			Size = UDim2.new(1, 0, 1, 0),
-			Name = "ScrolLayers",
-			Parent = LayersFolder
-		})
 
-    Custom:Create("UIListLayout", {
-      Padding = UDim.new(0, 3),
-      SortOrder = Enum.SortOrder.LayoutOrder,
-      Parent = ScrolLayers
-    })
+  function Tabs:CreateTab(Config)
+    local _Name = Config[1] or Config.Name or ""
+    local Icon = Config[2] or Config.Icon or ""
+
+    local ScrolLayers = Custom:Create("ScrollingFrame", {
+      ScrollBarThickness = 0, Active = true, LayoutOrder = CountTab,
+      BackgroundTransparency = 0.999, BorderSizePixel = 0,
+      Size = UDim2.new(1, 0, 1, 0), Name = "ScrolLayers"
+    }, LayersFolder)
+
+    Custom:Create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, ScrolLayers)
 
     local Tab = Custom:Create("Frame", {
-			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-			BackgroundTransparency = CountTab == 0 and 0.92 or 0.999,
-			BorderColor3 = Color3.fromRGB(0, 0, 0),
-			BorderSizePixel = 0,
-			LayoutOrder = CountTab,
-			Size = UDim2.new(1, 0, 0, 30),
-			Name = "Tab",
-			Parent = ScrollTab
-		})
+      BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+      BackgroundTransparency = CountTab == 0 and 0.92 or 0.999,
+      BorderSizePixel = 0, LayoutOrder = CountTab,
+      Size = UDim2.new(1, 0, 0, 30), Name = "Tab"
+    }, ScrollTab)
 
-    Custom:Create("UICorner", {
-      CornerRadius = UDim.new(0, 4),
-      Parent = Tab
-    })
+    Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, Tab)
 
     local TabButton = Custom:Create("TextButton", {
-      Font = Enum.Font.GothamBold,
-      Text = "",
-      TextColor3 = Color3.fromRGB(255, 255, 255),
-      TextSize = 13,
-      TextXAlignment = Enum.TextXAlignment.Left,
-      BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-      BackgroundTransparency = 0.999,
-      BorderColor3 = Color3.fromRGB(0, 0, 0),
-      BorderSizePixel = 0,
-      Size = UDim2.new(1, 0, 1, 0),
-      Name = "TabButton",
+      Text = "", BackgroundTransparency = 0.999, BorderSizePixel = 0,
+      Size = UDim2.new(1, 0, 1, 0), Name = "TabButton"
     }, Tab)
 
     Custom:Create("TextLabel", {
-      Font = Enum.Font.GothamBold,
-      Text = _Name,
-      TextColor3 = Color3.fromRGB(255, 255, 255),
-      TextSize = 13,
-      TextXAlignment = Enum.TextXAlignment.Left,
-      BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-      BackgroundTransparency = 0.999,
-      BorderColor3 = Color3.fromRGB(0, 0, 0),
-      BorderSizePixel = 0,
-      Size = UDim2.new(1, 0, 1, 0),
-      Position = UDim2.new(0, 30, 0, 0),
-      Name = "TabName",
+      Font = Enum.Font.GothamBold, Text = _Name, TextColor3 = Color3.fromRGB(255, 255, 255),
+      TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
+      BackgroundTransparency = 0.999, BorderSizePixel = 0,
+      Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0, 30, 0, 0), Name = "TabName"
     }, Tab)
 
     Custom:Create("ImageLabel", {
-      Image = Icon,
-      BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-      BackgroundTransparency = 0.999,
-      BorderColor3 = Color3.fromRGB(0, 0, 0),
-      BorderSizePixel = 0,
-      Position = UDim2.new(0, 9, 0, 7),
-      Size = UDim2.new(0, 16, 0, 16),
-      Name = "FeatureImg",
+      Image = Icon, BackgroundTransparency = 0.999, BorderSizePixel = 0,
+      Position = UDim2.new(0, 9, 0, 7), Size = UDim2.new(0, 16, 0, 16), Name = "FeatureImg"
     }, Tab)
 
     if CountTab == 0 then
       LayersPageLayout:JumpToIndex(0)
       NameTab.Text = _Name
-  
       local ChooseFrame = Custom:Create("Frame", {
-        BackgroundColor3 = Custom.ColorRGB,
-        BorderColor3 = Color3.fromRGB(0, 0, 0),
-        BorderSizePixel = 0,
-        Position = UDim2.new(0, 2, 0, 9),
-        Size = UDim2.new(0, 1, 0, 12),
-        Name = "ChooseFrame",
+        BackgroundColor3 = Custom.ColorRGB, BorderSizePixel = 0,
+        Position = UDim2.new(0, 2, 0, 9), Size = UDim2.new(0, 1, 0, 12), Name = "ChooseFrame"
       }, Tab)
-  
-      Custom:Create("UIStroke", {
-        Color = Custom.ColorRGB,
-        Thickness = 1.6,
-      }, ChooseFrame)
-  
+      Custom:Create("UIStroke", { Color = Custom.ColorRGB, Thickness = 1.6 }, ChooseFrame)
       Custom:Create("UICorner", {}, ChooseFrame)
     end
 
     TabButton.Activated:Connect(function()
       CircleClick(TabButton, Player:GetMouse().X, Player:GetMouse().Y)
       local FrameChoose = nil
-
       for _, s in pairs(ScrollTab:GetChildren()) do
         for _, v in pairs(s:GetChildren()) do
-          if v.Name == "ChooseFrame" then
-            FrameChoose = v
-            break
-          end
+          if v.Name == "ChooseFrame" then FrameChoose = v; break end
         end
-
         if FrameChoose then break end
       end
-  
       if FrameChoose and Tab.LayoutOrder ~= LayersPageLayout.CurrentPage.LayoutOrder then
         for _, TabFrame in pairs(ScrollTab:GetChildren()) do
           if TabFrame.Name == "Tab" then
             TweenService:Create(TabFrame, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.InOut), {BackgroundTransparency = 0.999}):Play()
           end
         end
-  
-        local _TabT = TweenService:Create(Tab, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.InOut), {BackgroundTransparency = 0.92})
-        local _FTween = TweenService:Create(FrameChoose, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { Position = UDim2.new(0, 2, 0, 9 + (33 * Tab.LayoutOrder)) })
-
-        _TabT:Play()
-        _FTween:Play()
-  
+        TweenService:Create(Tab, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.InOut), {BackgroundTransparency = 0.92}):Play()
+        TweenService:Create(FrameChoose, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { Position = UDim2.new(0, 2, 0, 9 + (33 * Tab.LayoutOrder)) }):Play()
         LayersPageLayout:JumpToIndex(Tab.LayoutOrder)
-  
         task.wait(0.05)
         NameTab.Text = _Name
-  
         TweenService:Create(FrameChoose, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {Size = UDim2.new(0, 1, 0, 20)}):Play()
-  
         task.wait(0.2)
         TweenService:Create(FrameChoose, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {Size = UDim2.new(0, 1, 0, 12)}):Play()
       end
     end)
 
-    --- /// Section
-   
     local Sections, CountSection = {}, 0
 
-    function Sections:AddSection(Title, OpenSection)
-      local Title = Title or ""
+    function Sections:AddSection(Title_, OpenSection)
+      local Title_ = Title_ or ""
       local OpenSection = OpenSection or false
-  
+
       local Section = Custom:Create("Frame", {
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.999,
-        BorderColor3 = Color3.fromRGB(0, 0, 0),
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
-        LayoutOrder = CountSection,
-        Size = UDim2.new(1, 0, 0, 30),
-        Name = "Section"
+        BackgroundTransparency = 0.999, BorderSizePixel = 0, ClipsDescendants = true,
+        LayoutOrder = CountSection, Size = UDim2.new(1, 0, 0, 30), Name = "Section"
       }, ScrolLayers)
-  
+
       local SectionReal = Custom:Create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0),
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.935,
-        BorderColor3 = Color3.fromRGB(0, 0, 0),
-        BorderSizePixel = 0,
-        LayoutOrder = 1,
-        Position = UDim2.new(0.5, 0, 0, 0),
-        Size = UDim2.new(1, 1, 0, 30),
-        Name = "SectionReal"
+        AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BackgroundTransparency = 0.935, BorderSizePixel = 0, LayoutOrder = 1,
+        Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.new(1, 1, 0, 30), Name = "SectionReal"
       }, Section)
-  
-      Custom:Create("UICorner", {
-        CornerRadius = UDim.new(0, 4)
-      }, SectionReal)
-  
+
+      Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, SectionReal)
+
       local SectionButton = Custom:Create("TextButton", {
-        Font = Enum.Font.SourceSans,
-        Text = "",
-        TextColor3 = Color3.fromRGB(0, 0, 0),
-        TextSize = 14,
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.9990000128746033,
-        BorderColor3 = Color3.fromRGB(0, 0, 0),
-        BorderSizePixel = 0,
-        Size = UDim2.new(1, 0, 1, 0),
-        Name = "SectionButton"
+        Text = "", BackgroundTransparency = 0.999, BorderSizePixel = 0,
+        Size = UDim2.new(1, 0, 1, 0), Name = "SectionButton"
       }, SectionReal)
-  
+
       local FeatureFrame = Custom:Create("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-        BackgroundTransparency = 0.9990000128746033,
-        BorderColor3 = Color3.fromRGB(0, 0, 0),
-        BorderSizePixel = 0,
-        Position = UDim2.new(1, -5, 0.5, 0),
-        Size = UDim2.new(0, 20, 0, 20),
-        Name = "FeatureFrame"
+        AnchorPoint = Vector2.new(1, 0.5), BackgroundTransparency = 0.999,
+        BorderSizePixel = 0, Position = UDim2.new(1, -5, 0.5, 0),
+        Size = UDim2.new(0, 20, 0, 20), Name = "FeatureFrame"
       }, SectionReal)
-  
-      local FeatureImg = Custom:Create("ImageLabel", {
-        Image = "rbxassetid://125609963478878",
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.9990000128746033,
-        BorderColor3 = Color3.fromRGB(0, 0, 0),
-        BorderSizePixel = 0,
-        Position = UDim2.new(0.5, 0, 0.5, 0),
-        Rotation = -90,
-        Size = UDim2.new(1, 6, 1, 6),
-        Name = "FeatureImg"
+
+      Custom:Create("ImageLabel", {
+        Image = "rbxassetid://125609963478878", AnchorPoint = Vector2.new(0.5, 0.5),
+        BackgroundTransparency = 0.999, BorderSizePixel = 0,
+        Position = UDim2.new(0.5, 0, 0.5, 0), Rotation = -90,
+        Size = UDim2.new(1, 6, 1, 6), Name = "FeatureImg"
       }, FeatureFrame)
-  
-      local SectionTitle = Custom:Create("TextLabel", {
-        Font = Enum.Font.GothamBold,
-        Text = Title,
-        TextColor3 = Color3.fromRGB(230, 230, 230),
-        TextSize = 13,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextYAlignment = Enum.TextYAlignment.Top,
-        AnchorPoint = Vector2.new(0, 0.5),
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.9990000128746033,
-        BorderColor3 = Color3.fromRGB(0, 0, 0),
-        BorderSizePixel = 0,
-        Position = UDim2.new(0, 10, 0.5, 0),
-        Size = UDim2.new(1, -50, 0, 13),
-        Name = "SectionTitle"
+
+      Custom:Create("TextLabel", {
+        Font = Enum.Font.GothamBold, Text = Title_, TextColor3 = Color3.fromRGB(230, 230, 230),
+        TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+        AnchorPoint = Vector2.new(0, 0.5), BackgroundTransparency = 0.999, BorderSizePixel = 0,
+        Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.new(1, -50, 0, 13), Name = "SectionTitle"
       }, SectionReal)
-  
+
       local SectionDecideFrame = Custom:Create("Frame", {
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BorderColor3 = Color3.fromRGB(0, 0, 0),
-        BorderSizePixel = 0,
-        AnchorPoint = Vector2.new(0.5, 0),
-        Position = UDim2.new(0.5, 0, 0, 33),
-        Size = UDim2.new(0, 0, 0, 2),
-        Name = "SectionDecideFrame"
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255), BorderSizePixel = 0,
+        AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 33),
+        Size = UDim2.new(0, 0, 0, 2), Name = "SectionDecideFrame"
       }, Section)
       Custom:Create("UICorner", {}, SectionDecideFrame)
       Custom:Create("UIGradient", {
@@ -1031,69 +620,47 @@ function Speed_Library:CreateWindow(Config)
           ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 20))
         }
       }, SectionDecideFrame)
-  
+
       local SectionAdd = Custom:Create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0),
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.9990000128746033,
-        BorderColor3 = Color3.fromRGB(0, 0, 0),
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
-        LayoutOrder = 1,
-        Position = UDim2.new(0.5, 0, 0, 38),
-        Size = UDim2.new(1, 0, 0, 100),
-        Name = "SectionAdd"
+        AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 0.999,
+        BorderSizePixel = 0, ClipsDescendants = true, LayoutOrder = 1,
+        Position = UDim2.new(0.5, 0, 0, 38), Size = UDim2.new(1, 0, 0, 100), Name = "SectionAdd"
       }, Section)
-  
-      Custom:Create("UICorner", {
-        CornerRadius = UDim.new(0, 2)
-      }, SectionAdd)
-    
-      Custom:Create("UIListLayout", {
-        Padding = UDim.new(0, 3),
-        SortOrder = Enum.SortOrder.LayoutOrder
-      }, SectionAdd)
-  
+
+      Custom:Create("UICorner", { CornerRadius = UDim.new(0, 2) }, SectionAdd)
+      Custom:Create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, SectionAdd)
+
       local function UpdateSizeScroll()
         local OffsetY = 0
-  
         for _, child in pairs(ScrolLayers:GetChildren()) do
-          if child.Name ~= "UIListLayout" then
-            OffsetY = OffsetY + 3 + child.Size.Y.Offset
-          end
+          if child.Name ~= "UIListLayout" then OffsetY = OffsetY + 3 + child.Size.Y.Offset end
         end
-        
         ScrolLayers.CanvasSize = UDim2.new(0, 0, 0, OffsetY)
       end
-    
+
       local function UpdateSizeSection()
         if OpenSection then
           local SectionSizeYWitdh = 38
-  
           for _, v in pairs(SectionAdd:GetChildren()) do
             if v.Name ~= "UIListLayout" and v.Name ~= "UICorner" then
               SectionSizeYWitdh = SectionSizeYWitdh + v.Size.Y.Offset + 3
             end
           end
-    
           TweenService:Create(FeatureFrame, TweenInfo.new(0.1), {Rotation = 90}):Play()
           TweenService:Create(Section, TweenInfo.new(0.1), {Size = UDim2.new(1, 1, 0, SectionSizeYWitdh)}):Play()
           TweenService:Create(SectionAdd, TweenInfo.new(0.1), {Size = UDim2.new(1, 0, 0, SectionSizeYWitdh - 38)}):Play()
           TweenService:Create(SectionDecideFrame, TweenInfo.new(0.1), {Size = UDim2.new(1, 0, 0, 2)}):Play()
-            
           task.wait(0.5)
           UpdateSizeScroll()
         end
       end
-    
+
       local function ToggleSection()
         CircleClick(SectionButton, Player:GetMouse().X, Player:GetMouse().Y)
-        
         if OpenSection then
           TweenService:Create(FeatureFrame, TweenInfo.new(0.1), {Rotation = 0}):Play()
           TweenService:Create(Section, TweenInfo.new(0.1), {Size = UDim2.new(1, 1, 0, 30)}):Play()
           TweenService:Create(SectionDecideFrame, TweenInfo.new(0.1), {Size = UDim2.new(0, 0, 0, 2)}):Play()
-    
           OpenSection = false
           task.wait(0.1)
           UpdateSizeScroll()
@@ -1102,415 +669,221 @@ function Speed_Library:CreateWindow(Config)
           UpdateSizeSection()
         end
       end
-    
+
       SectionButton.Activated:Connect(ToggleSection)
       SectionAdd.ChildAdded:Connect(UpdateSizeSection)
       SectionAdd.ChildRemoved:Connect(UpdateSizeSection)
-    
       UpdateSizeScroll()
 
       local Item, ItemCount = {}, 0
+
       function Item:AddParagraph(Config)
-        local Title = Config[1] or Config.Title or ""
+        local Title_ = Config[1] or Config.Title or ""
         local Content = Config[2] or Config.Content or ""
         local SettingFuncs = {}
 
         local Paragraph = Custom:Create("Frame", {
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.935,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          LayoutOrder = ItemCount,
-          Size = UDim2.new(1, 0, 0, 35),
-          Name = "Paragraph",
+          BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.935,
+          BorderSizePixel = 0, LayoutOrder = ItemCount, Size = UDim2.new(1, 0, 0, 35), Name = "Paragraph"
         }, SectionAdd)
-      
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 4),
-        }, Paragraph)
+
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, Paragraph)
 
         local ParagraphTitle = Custom:Create("TextLabel", {
-          Font = Enum.Font.GothamBold,
-          Text = Title,
-          TextColor3 = Color3.fromRGB(231, 231, 231),
-          TextSize = 13,
-          TextXAlignment = Enum.TextXAlignment.Left,
-          TextYAlignment = Enum.TextYAlignment.Top,
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.999,
-          BorderSizePixel = 0,
-          Position = UDim2.new(0, 10, 0, 10),
-          Size = UDim2.new(1, -16, 0, 13),
-          Name = "ParagraphTitle",
+          Font = Enum.Font.GothamBold, Text = Title_, TextColor3 = Color3.fromRGB(231, 231, 231),
+          TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 10, 0, 10), Size = UDim2.new(1, -16, 0, 13), Name = "ParagraphTitle"
         }, Paragraph)
-      
+
         local ParagraphContent = Custom:Create("TextLabel", {
-          Font = Enum.Font.GothamBold,
-          Text = Content,
-          TextColor3 = Color3.fromRGB(255, 255, 255),
-          TextSize = 12,
-          TextTransparency = 0.6,
-          TextXAlignment = Enum.TextXAlignment.Left,
-          TextYAlignment = Enum.TextYAlignment.Bottom,
-          BackgroundTransparency = 0.999,
-          BorderSizePixel = 0,
-          Position = UDim2.new(0, 10, 0, 23),
-          Name = "ParagraphContent",
+          Font = Enum.Font.GothamBold, Text = Content, TextColor3 = Color3.fromRGB(255, 255, 255),
+          TextSize = 12, TextTransparency = 0.6,
+          TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 10, 0, 23), Name = "ParagraphContent"
         }, Paragraph)
 
         local function UpdateParagraphSize()
           ParagraphContent.TextWrapped = false
           local lineCount = math.ceil(ParagraphContent.TextBounds.X / ParagraphContent.AbsoluteSize.X)
-
           ParagraphContent.Size = UDim2.new(1, -16, 0, 12 + (12 * lineCount))
           Paragraph.Size = UDim2.new(1, 0, 0, ParagraphContent.AbsoluteSize.Y + 33)
           ParagraphContent.TextWrapped = true
-
           UpdateSizeSection()
         end
 
         UpdateParagraphSize()
-
         ParagraphContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(UpdateParagraphSize)
 
         function SettingFuncs:Set(Config)
-          local Title = Config[1] or Config.Title or ""
-          local Content = Config[2] or Config.Content or ""
-
-          ParagraphTitle.Text = Title
-          ParagraphContent.Text = Content
-
+          local T = Config[1] or Config.Title or ""
+          local C = Config[2] or Config.Content or ""
+          ParagraphTitle.Text = T
+          ParagraphContent.Text = C
           UpdateParagraphSize()
         end
 
+        ItemCount += 1
         return SettingFuncs
       end
 
-      function Item:AddSeperator(Config)
-        local Title = Config[1] or Config.Title or ""
-        local Sep_Funcs = {}
-
-        local Seperator = Custom:Create("Frame", {
-          BackgroundColor3 = Color3.fromRGB(70, 70, 70),
-          BackgroundTransparency = 0.1,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 1,
-          LayoutOrder = ItemCount,
-          Size = UDim2.new(1, 0, 0, 30),
-          Name = "Seperator",
-        }, SectionAdd)
-      
-        local SeperatorTitle = Custom:Create("TextLabel", {
-          Font = Enum.Font.GothamBold,
-          Text = Title,
-          TextColor3 = Color3.fromRGB(231, 231, 231),
-          TextStrokeColor3 = Color3.fromRGB(0, 0, 0),
-          TextStrokeTransparency = 0.8,
-          TextSize = 14,
-          TextXAlignment = Enum.TextXAlignment.Left,
-          TextYAlignment = Enum.TextYAlignment.Center,
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 1,
-          BorderSizePixel = 0,
-          Position = UDim2.new(0, 12, 0, 0),
-          Size = UDim2.new(1, -16, 1, 0),
-          Name = "SeperatorTitle",
-        }, Seperator)
-        
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 6),
-        }, Seperator)
-        
-        local Gradient = Custom:Create("UIGradient", {
-          Color = ColorSequence.new{
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 120, 120)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 120, 120))
-          },
-          Rotation = 90,
-        }, Seperator)
-  
-        function Sep_Funcs:Set(Config)
-          local Title = Config[1] or Config.Title or ""
-
-          SeperatorTitle.Text = Title
-        end
-
-        ItemCount += 1
-        return Sep_Funcs
-      end
-
-      function Item:AddLine()
-        local LineFuncs = {}
-    
-        local Line = Custom:Create("Frame", {
-          BackgroundColor3 = Color3.fromRGB(90, 90, 90),
-          BackgroundTransparency = 0.2,
-          BorderSizePixel = 0,
-          LayoutOrder = ItemCount,
-          Size = UDim2.new(1, 0, 0, 7),
-          Name = "Line",
-        }, SectionAdd)
-    
-        Custom:Create("UICorner", {CornerRadius = UDim.new(0, 3)}, Line)
-    
-        Custom:Create("UIGradient", {
-          Color = ColorSequence.new{
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 80, 80)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 80, 80))
-          },
-          Rotation = 0,
-        }, Line)
-    
-        ItemCount += 1
-        return LineFuncs
-     end
-
       function Item:AddButton(Config)
-        local Title = Config[1] or Config.Title or ""
+        local Title_ = Config[1] or Config.Title or ""
         local Content = Config[2] or Config.Content or ""
         local Icon = Config[3] or Config.Icon or "rbxassetid://7734010488"
         local Callback = Config[4] or Config.Callback or function() end
         local Funcs_Button = {}
 
         local Button = Custom:Create("Frame", {
-					Name = "Button",
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.935,
-					BorderSizePixel = 0,
-					LayoutOrder = ItemCount,
-					Size = UDim2.new(1, 0, 0, 35)
-				}, SectionAdd)
+          BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.935,
+          BorderSizePixel = 0, LayoutOrder = ItemCount, Size = UDim2.new(1, 0, 0, 35), Name = "Button"
+        }, SectionAdd)
 
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 4)
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, Button)
+
+        local ButtonTitle = Custom:Create("TextLabel", {
+          Font = Enum.Font.GothamBold, Text = Title_, TextColor3 = Color3.fromRGB(231, 231, 231),
+          TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 10, 0, 10), Size = UDim2.new(1, -100, 0, 13), Name = "ButtonTitle"
         }, Button)
 
-        Custom:Create("TextLabel", {
-					Name = "ButtonTitle",
-					Font = Enum.Font.GothamBold,
-					Text = Title,
-					TextColor3 = Color3.fromRGB(231, 231, 231),
-					TextSize = 13,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextYAlignment = Enum.TextYAlignment.Top,
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.999,
-					BorderSizePixel = 0,
-					Position = UDim2.new(0, 10, 0, 10),
-					Size = UDim2.new(1, -100, 0, 13)
-				}, Button)
-
         local ButtonContent = Custom:Create("TextLabel", {
-					Name = "ButtonContent",
-					Font = Enum.Font.GothamBold,
-					Text = Content,
-					TextColor3 = Color3.fromRGB(255, 255, 255),
-					TextSize = 12,
-					TextTransparency = 0.6,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextYAlignment = Enum.TextYAlignment.Bottom,
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.999,
-					BorderSizePixel = 0,
-					Position = UDim2.new(0, 10, 0, 23),
-					Size = UDim2.new(1, -100, 0, 12)
-				}, Button)
+          Font = Enum.Font.GothamBold, Text = Content, TextColor3 = Color3.fromRGB(255, 255, 255),
+          TextSize = 12, TextTransparency = 0.6, TextWrapped = true,
+          TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 10, 0, 23), Size = UDim2.new(1, -100, 0, 12), Name = "ButtonContent"
+        }, Button)
 
         local function UpdateButtonSize()
-          local _Height = 12 + (12 * (ButtonContent.TextBounds.X // ButtonContent.AbsoluteSize.X))
-          ButtonContent.Size = UDim2.new(1, -100, 0, _Height)
-          
-          Button.Size = UDim2.new(1, 0, 0, ButtonContent.AbsoluteSize.Y + 33)
-        end
-      
-        ButtonContent.TextWrapped = true
-        UpdateButtonSize()
-      
-        ButtonContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
           ButtonContent.TextWrapped = false
-          UpdateButtonSize()
+          local Ratio = ButtonContent.TextBounds.X / ButtonContent.AbsoluteSize.X
+          local _Height = 12 + (12 * math.ceil(Ratio))
+          ButtonContent.Size = UDim2.new(1, -100, 0, _Height)
+          Button.Size = UDim2.new(1, 0, 0, ButtonContent.AbsoluteSize.Y + 33)
           ButtonContent.TextWrapped = true
+        end
+
+        UpdateButtonSize()
+        ButtonContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+          UpdateButtonSize()
           UpdateSizeSection()
         end)
 
         local ButtonButton = Custom:Create("TextButton", {
-					Name = "ButtonButton",
-					Font = Enum.Font.SourceSans,
-					Text = "",
-					TextColor3 = Color3.fromRGB(0, 0, 0),
-					TextSize = 14,
-					BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-					BackgroundTransparency = 0.999,
-					BorderSizePixel = 0,
-					Size = UDim2.new(1, 0, 1, 0)
-				}, Button)
+          Text = "", BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Size = UDim2.new(1, 0, 1, 0), Name = "ButtonButton"
+        }, Button)
 
         local FeatureFrame1 = Custom:Create("Frame", {
-					Name = "FeatureFrame",
-					AnchorPoint = Vector2.new(1, 0.5),
-					BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-					BackgroundTransparency = 0.999,
-					BorderSizePixel = 0,
-					Position = UDim2.new(1, -15, 0.5, 0),
-					Size = UDim2.new(0, 25, 0, 25)
-				}, Button)
+          AnchorPoint = Vector2.new(1, 0.5), BackgroundTransparency = 0.999,
+          BorderSizePixel = 0, Position = UDim2.new(1, -15, 0.5, 0),
+          Size = UDim2.new(0, 25, 0, 25), Name = "FeatureFrame"
+        }, Button)
 
         Custom:Create("ImageLabel", {
-          Name = "FeatureImg",
-          Image = Icon,
-          AnchorPoint = Vector2.new(0.5, 0.5),
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.999,
-          BorderSizePixel = 0,
-          Position = UDim2.new(0.5, 0, 0.5, 0),
-          Size = UDim2.new(1, 0, 1, 0)
+          Image = Icon, AnchorPoint = Vector2.new(0.5, 0.5),
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(1, 0, 1, 0), Name = "FeatureImg"
         }, FeatureFrame1)
 
         ButtonButton.Activated:Connect(function()
-					CircleClick(ButtonButton, Player:GetMouse().X, Player:GetMouse().Y)
-
-					Callback()
-				end)
+          CircleClick(ButtonButton, Player:GetMouse().X, Player:GetMouse().Y)
+          Callback()
+        end)
 
         ItemCount += 1
-				return Funcs_Button
+        return Funcs_Button
       end
 
       function Item:AddToggle(Config)
-        local Title = Config[1] or Config.Title or ""
+        local Title_ = Config[1] or Config.Title or ""
         local Content = Config[2] or Config.Content or ""
         local Default = Config[3] or Config.Default or false
         local Callback = Config[4] or Config.Callback or function() end
-
-				local Funcs_Toggle = {Value = Default}
+        local Funcs_Toggle = {Value = Default}
 
         local Toggle = Custom:Create("Frame", {
-					Name = "Toggle",
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.935,
-					BorderSizePixel = 0,
-					LayoutOrder = ItemCount,
-					Size = UDim2.new(1, 0, 0, 35)
-				}, SectionAdd)
+          BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.935,
+          BorderSizePixel = 0, LayoutOrder = ItemCount, Size = UDim2.new(1, 0, 0, 35), Name = "Toggle"
+        }, SectionAdd)
 
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 4)
-        }, Toggle)
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, Toggle)
 
         local ToggleTitle = Custom:Create("TextLabel", {
-					Name = "ToggleTitle",
-					Font = Enum.Font.GothamBold,
-					Text = Title,
-					TextSize = 13,
-					TextColor3 = Color3.fromRGB(231, 231, 231),
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextYAlignment = Enum.TextYAlignment.Top,
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.999,
-					BorderSizePixel = 0,
-					Position = UDim2.new(0, 10, 0, 10),
-					Size = UDim2.new(1, -100, 0, 13)
-				}, Toggle)
+          Font = Enum.Font.GothamBold, Text = Title_, TextSize = 13, TextColor3 = Color3.fromRGB(231, 231, 231),
+          TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 10, 0, 10), Size = UDim2.new(1, -100, 0, 13), Name = "ToggleTitle"
+        }, Toggle)
 
         local ToggleContent = Custom:Create("TextLabel", {
-					Name = "ToggleContent",
-					Font = Enum.Font.GothamBold,
-					Text = Content,
-					TextSize = 12,
-					TextColor3 = Color3.fromRGB(255, 255, 255),
-					TextTransparency = 0.6,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextYAlignment = Enum.TextYAlignment.Bottom,
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.999,
-					BorderSizePixel = 0,
-					Position = UDim2.new(0, 10, 0, 23),
-					Size = UDim2.new(1, -100, 0, 12)
-				}, Toggle)
-				
+          Font = Enum.Font.GothamBold, Text = Content, TextSize = 12, TextColor3 = Color3.fromRGB(255, 255, 255),
+          TextTransparency = 0.6, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 10, 0, 23), Size = UDim2.new(1, -100, 0, 12), Name = "ToggleContent"
+        }, Toggle)
+
         local function UpdateToggleSize()
           ToggleContent.TextWrapped = false
           local Ratio = ToggleContent.TextBounds.X / ToggleContent.AbsoluteSize.X
-
           ToggleContent.Size = UDim2.new(1, -100, 0, 12 + (12 * math.ceil(Ratio)))
           Toggle.Size = UDim2.new(1, 0, 0, ToggleContent.AbsoluteSize.Y + 33)
           ToggleContent.TextWrapped = true
         end
-      
+
         UpdateToggleSize()
-      
         ToggleContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
           UpdateToggleSize()
           UpdateSizeSection()
         end)
 
         local ToggleButton = Custom:Create("TextButton", {
-          Name = "ToggleButton",
-          Font = Enum.Font.SourceSans,
-          Text = "",
-          TextColor3 = Color3.fromRGB(0, 0, 0),
-          TextSize = 14,
-          BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-          BackgroundTransparency = 0.999,
-          BorderSizePixel = 0,
-          Size = UDim2.new(1, 0, 1, 0)
+          Text = "", BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Size = UDim2.new(1, 0, 1, 0), Name = "ToggleButton"
         }, Toggle)
 
-        
-				local FeatureFrame2 = Custom:Create("Frame", {
-					Name = "FeatureFrame2",
-					AnchorPoint = Vector2.new(1, 0.5),
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.92,
-					BorderSizePixel = 0,
-					Position = UDim2.new(1, -15, 0.5, 0),
-					Size = UDim2.new(0, 30, 0, 15)
-				}, Toggle)
+        local FeatureFrame2 = Custom:Create("Frame", {
+          AnchorPoint = Vector2.new(1, 0.5), BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+          BackgroundTransparency = 0.92, BorderSizePixel = 0,
+          Position = UDim2.new(1, -15, 0.5, 0), Size = UDim2.new(0, 30, 0, 15), Name = "FeatureFrame2"
+        }, Toggle)
 
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 4)
-        }, FeatureFrame2)
-      
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, FeatureFrame2)
+
         local UIStroke8 = Custom:Create("UIStroke", {
-          Color = Color3.fromRGB(255, 255, 255),
-          Thickness = 2,
-          Transparency = 0.9
+          Color = Color3.fromRGB(255, 255, 255), Thickness = 2, Transparency = 0.9
         }, FeatureFrame2)
 
         local ToggleCircle = Custom:Create("Frame", {
-					Name = "ToggleCircle",
-					BackgroundColor3 = Color3.fromRGB(230, 230, 230),
-					BorderSizePixel = 0,
-					Size = UDim2.new(0, 14, 0, 14),
-					Position = UDim2.new(0, 0, 0, 0)
-				}, FeatureFrame2)
+          BackgroundColor3 = Color3.fromRGB(230, 230, 230), BorderSizePixel = 0,
+          Size = UDim2.new(0, 14, 0, 14), Position = UDim2.new(0, 0, 0, 0), Name = "ToggleCircle"
+        }, FeatureFrame2)
 
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 15)
-        }, ToggleCircle)
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 15) }, ToggleCircle)
 
-        local function ToggleAnimation(isOn)          
+        local function ToggleAnimation(isOn)
           local TitleColor = isOn and Custom.ColorRGB or Color3.fromRGB(230, 230, 230)
           local CirclePosition = isOn and UDim2.new(0, 15, 0, 0) or UDim2.new(0, 0, 0, 0)
           local StrokeColor = isOn and Custom.ColorRGB or Color3.fromRGB(255, 255, 255)
           local StrokeTransparency = isOn and 0 or 0.9
           local FrameColor = isOn and Custom.ColorRGB or Color3.fromRGB(255, 255, 255)
           local FrameTransparency = isOn and 0 or 0.92
-
-          local tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
-      
-          TweenService:Create(ToggleTitle, tweenInfo, {TextColor3 = TitleColor}):Play()
-          TweenService:Create(ToggleCircle, tweenInfo, {Position = CirclePosition}):Play()
-          TweenService:Create(UIStroke8, tweenInfo, {Color = StrokeColor, Transparency = StrokeTransparency}):Play()
-          TweenService:Create(FeatureFrame2, tweenInfo, {BackgroundColor3 = FrameColor, BackgroundTransparency = FrameTransparency}):Play()
+          local ti = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+          TweenService:Create(ToggleTitle, ti, {TextColor3 = TitleColor}):Play()
+          TweenService:Create(ToggleCircle, ti, {Position = CirclePosition}):Play()
+          TweenService:Create(UIStroke8, ti, {Color = StrokeColor, Transparency = StrokeTransparency}):Play()
+          TweenService:Create(FeatureFrame2, ti, {BackgroundColor3 = FrameColor, BackgroundTransparency = FrameTransparency}):Play()
         end
-      
+
         ToggleButton.Activated:Connect(function()
           CircleClick(ToggleButton, Player:GetMouse().X, Player:GetMouse().Y)
           Funcs_Toggle.Value = not Funcs_Toggle.Value
           Funcs_Toggle:Set(Funcs_Toggle.Value)
         end)
-      
+
         function Funcs_Toggle:Set(Value)
           Callback(Value)
           ToggleAnimation(Value)
@@ -1518,536 +891,269 @@ function Speed_Library:CreateWindow(Config)
         Funcs_Toggle:Set(Funcs_Toggle.Value)
 
         ItemCount += 1
-				return Funcs_Toggle
+        return Funcs_Toggle
       end
 
       function Item:AddSlider(Config)
-        local Title = Config[1] or Config.Title or ""
+        local Title_ = Config[1] or Config.Title or ""
         local Content = Config[2] or Config.Content or ""
         local Increment = Config[3] or Config.Increment or 1
-        local Min = Config[4] or Config.Min or 0
-        local Max = Config[5] or Config.Max or 100
+        local Min_ = Config[4] or Config.Min or 0
+        local Max_ = Config[5] or Config.Max or 100
         local Default = Config[6] or Config.Default or 50
         local Callback = Config[7] or Config.Callback or function() end
+        local Funcs_Slider = {Value = Default}
 
-				local Funcs_Slider = {Value = Default}
-        
         local Slider = Custom:Create("Frame", {
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.9350000023841858,
-					BorderColor3 = Color3.fromRGB(0, 0, 0),
-					BorderSizePixel = 0,
-					LayoutOrder = ItemCount,
-					Size = UDim2.new(1, 0, 0, 35),
-					Name = "Slider",
-				}, SectionAdd)
+          BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.935,
+          BorderSizePixel = 0, LayoutOrder = ItemCount, Size = UDim2.new(1, 0, 0, 35), Name = "Slider"
+        }, SectionAdd)
 
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 4),
-        }, Slider)
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, Slider)
 
         Custom:Create("TextLabel", {
-					Font = Enum.Font.GothamBold,
-					Text = Title,
-					TextColor3 = Color3.fromRGB(230, 230, 230),
-					TextSize = 13,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextYAlignment = Enum.TextYAlignment.Top,
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.9990000128746033,
-					BorderColor3 = Color3.fromRGB(0, 0, 0),
-					BorderSizePixel = 0,
-					Position = UDim2.new(0, 10, 0, 10),
-					Size = UDim2.new(1, -180, 0, 13),
-					Name = "SliderTitle",
-				}, Slider)
+          Font = Enum.Font.GothamBold, Text = Title_, TextColor3 = Color3.fromRGB(230, 230, 230),
+          TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 10, 0, 10), Size = UDim2.new(1, -180, 0, 13), Name = "SliderTitle"
+        }, Slider)
 
-				local SliderContent = Custom:Create("TextLabel", {
-					Font = Enum.Font.GothamBold,
-					Text = Content,
-					TextColor3 = Color3.fromRGB(255, 255, 255),
-					TextSize = 12,
-					TextTransparency = 0.6000000238418579,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextYAlignment = Enum.TextYAlignment.Bottom,
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.9990000128746033,
-					BorderColor3 = Color3.fromRGB(0, 0, 0),
-					BorderSizePixel = 0,
-					Position = UDim2.new(0, 10, 0, 23),
-					Size = UDim2.new(1, -180, 0, 12),
-					Name = "SliderContent",
-				}, Slider)
+        local SliderContent = Custom:Create("TextLabel", {
+          Font = Enum.Font.GothamBold, Text = Content, TextColor3 = Color3.fromRGB(255, 255, 255),
+          TextSize = 12, TextTransparency = 0.6, TextWrapped = true,
+          TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 10, 0, 23), Size = UDim2.new(1, -180, 0, 12), Name = "SliderContent"
+        }, Slider)
 
         local function UpdateSliderSize()
           SliderContent.TextWrapped = false
-          SliderContent.Size = UDim2.new(1, -180, 0, 12 + (12 * math.floor(SliderContent.TextBounds.X / SliderContent.AbsoluteSize.X)))
+          local Ratio = SliderContent.TextBounds.X / SliderContent.AbsoluteSize.X
+          SliderContent.Size = UDim2.new(1, -180, 0, 12 + (12 * math.ceil(Ratio)))
           Slider.Size = UDim2.new(1, 0, 0, SliderContent.AbsoluteSize.Y + 33)
           SliderContent.TextWrapped = true
         end
 
+        UpdateSliderSize()
         SliderContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
           UpdateSliderSize()
           UpdateSizeSection()
         end)
-        UpdateSliderSize()
 
         local SliderInput = Custom:Create("Frame", {
-					AnchorPoint = Vector2.new(0, 0.5),
-					BackgroundColor3 = Custom.ColorRGB,
-					BorderColor3 = Color3.fromRGB(0, 0, 0),
-					BorderSizePixel = 0,
-					Position = UDim2.new(1, -155, 0.5, 0),
-					Size = UDim2.new(0, 28, 0, 20),
-					Name = "SliderInput",
-				}, Slider)
+          AnchorPoint = Vector2.new(0, 0.5), BackgroundColor3 = Custom.ColorRGB,
+          BorderSizePixel = 0, Position = UDim2.new(1, -155, 0.5, 0),
+          Size = UDim2.new(0, 28, 0, 20), Name = "SliderInput"
+        }, Slider)
 
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 2),
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 2) }, SliderInput)
+
+        local TextBox = Custom:Create("TextBox", {
+          Font = Enum.Font.GothamBold, Text = tostring(Default), TextColor3 = Color3.fromRGB(255, 255, 255),
+          TextSize = 13, BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, -1, 0, 0), Size = UDim2.new(1, 0, 1, 0)
         }, SliderInput)
 
-         
-				local TextBox = Custom:Create("TextBox", {
-					Font = Enum.Font.GothamBold,
-					Text = "90",
-					TextColor3 = Color3.fromRGB(255, 255, 255),
-					TextSize = 13,
-					TextWrapped = true,
-					BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-					BackgroundTransparency = 0.9990000128746033,
-					BorderColor3 = Color3.fromRGB(0, 0, 0),
-					BorderSizePixel = 0,
-					Position = UDim2.new(0, -1, 0, 0),
-					Size = UDim2.new(1, 0, 1, 0),
-				}, SliderInput)
-
         local SliderFrame = Custom:Create("Frame", {
-					AnchorPoint = Vector2.new(1, 0.5),
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = 0.800000011920929,
-					BorderColor3 = Color3.fromRGB(0, 0, 0),
-					BorderSizePixel = 0,
-					Position = UDim2.new(1, -20, 0.5, 0),
-					Size = UDim2.new(0, 100, 0, 3),
-					Name = "SliderFrame",
-				}, Slider)
+          AnchorPoint = Vector2.new(1, 0.5), BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+          BackgroundTransparency = 0.8, BorderSizePixel = 0,
+          Position = UDim2.new(1, -20, 0.5, 0), Size = UDim2.new(0, 100, 0, 3), Name = "SliderFrame"
+        }, Slider)
 
         Custom:Create("UICorner", {}, SliderFrame)
 
         local SliderDraggable = Custom:Create("Frame", {
-					AnchorPoint = Vector2.new(0, 0.5),
-					BackgroundColor3 = Custom.ColorRGB,
-					BorderColor3 = Color3.fromRGB(0, 0, 0),
-					BorderSizePixel = 0,
-					Position = UDim2.new(0, 0, 0.5, 0),
-					Size = UDim2.new(0.899999976, 0, 0, 1),
-					Name = "SliderDraggable",
-				}, SliderFrame)
+          AnchorPoint = Vector2.new(0, 0.5), BackgroundColor3 = Custom.ColorRGB,
+          BorderSizePixel = 0, Position = UDim2.new(0, 0, 0.5, 0),
+          Size = UDim2.new(0.9, 0, 0, 1), Name = "SliderDraggable"
+        }, SliderFrame)
 
         Custom:Create("UICorner", {}, SliderDraggable)
-
-        local SliderCircle = Custom:Create("Frame", {
-					AnchorPoint = Vector2.new(1, 0.5),
-					BackgroundColor3 = Custom.ColorRGB,
-					BorderColor3 = Color3.fromRGB(0, 0, 0),
-					BorderSizePixel = 0,
-					Position = UDim2.new(1, 4, 0.5, 0),
-					Size = UDim2.new(0, 8, 0, 8),
-					Name = "SliderCircle",
-				}, SliderDraggable)
-
-        Custom:Create("UICorner", {}, SliderCircle)
-
-        Custom:Create("UIStroke", {
-          Color = Custom.ColorRGB,
-        }, SliderCircle)
 
         local Dragging = false
 
         local function Round(Number, Factor)
           local Result = math.floor(Number / Factor + (math.sign(Number) * 0.5)) * Factor
-          if Result < 0 then 
-            Result = Result + Factor 
-          end
+          if Result < 0 then Result = Result + Factor end
           return Result
         end
-        
+
         function Funcs_Slider:Set(Value)
-          Value = math.clamp(Round(Value, Increment), Min, Max)
+          Value = math.clamp(Round(Value, Increment), Min_, Max_)
           Funcs_Slider.Value = Value
           TextBox.Text = tostring(Value)
-            
-          TweenService:Create(SliderDraggable, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale((Value - Min) / (Max - Min), 1) }):Play()
+          TweenService:Create(SliderDraggable, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale((Value - Min_) / (Max_ - Min_), 1) }):Play()
         end
-        
+
         SliderFrame.InputBegan:Connect(function(Input)
           if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
             Dragging = true
           end
         end)
-      
+
         SliderFrame.InputEnded:Connect(function(Input)
           if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
             Dragging = false
             Callback(Funcs_Slider.Value)
           end
         end)
-      
-        local _LastX = nil
+
         UserInputService.InputChanged:Connect(function(Input)
           if Dragging then
             local CurrPosX = Input.Position.X
-            if CurrPosX ~= _LastX then
-              _LastX = CurrPosX
-      
-              local SizeScale = math.clamp((CurrPosX - SliderFrame.AbsolutePosition.X) / SliderFrame.AbsoluteSize.X, 0, 1)
-              Funcs_Slider:Set(Min + ((Max - Min) * SizeScale))
-            end
+            local SizeScale = math.clamp((CurrPosX - SliderFrame.AbsolutePosition.X) / SliderFrame.AbsoluteSize.X, 0, 1)
+            Funcs_Slider:Set(Min_ + ((Max_ - Min_) * SizeScale))
           end
         end)
-        
+
         TextBox:GetPropertyChangedSignal("Text"):Connect(function()
           local Valid = TextBox.Text:gsub("[^%d]", "")
           if Valid ~= "" then
-            local ValidNumber = math.min(tonumber(Valid), Max)
-            TextBox.Text = tostring(ValidNumber)
+            TextBox.Text = tostring(math.min(tonumber(Valid), Max_))
           else
             TextBox.Text = "0"
           end
         end)
-        
+
         TextBox.FocusLost:Connect(function()
-          if TextBox.Text ~= "" then
-            Funcs_Slider:Set(tonumber(TextBox.Text))
-            Callback(Funcs_Slider.Value)
-          else
-            Funcs_Slider:Set(0)
-            Callback(Funcs_Slider.Value)
-          end
+          Funcs_Slider:Set(tonumber(TextBox.Text) or 0)
+          Callback(Funcs_Slider.Value)
         end)
-        
-        Funcs_Slider:Set(tonumber(Default))
+
+        Funcs_Slider:Set(Default)
         Callback(Funcs_Slider.Value)
 
         ItemCount += 1
-				return Funcs_Slider
+        return Funcs_Slider
       end
 
       function Item:AddInput(Config)
-        local Title = Config[1] or Config.Title or ""
+        local Title_ = Config[1] or Config.Title or ""
         local Content = Config[2] or Config.Content or ""
         local Default = Config[3] or Config.Default or ""
         local Callback = Config[4] or Config.Callback or function() end
-				local Funcs_Input = {Value = Default}
+        local Funcs_Input = {Value = Default}
 
         local Input = Custom:Create("Frame", {
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.935,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          LayoutOrder = ItemCount,
-          Size = UDim2.new(1, 0, 0, 35),
-          Name = "Input",
+          BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.935,
+          BorderSizePixel = 0, LayoutOrder = ItemCount, Size = UDim2.new(1, 0, 0, 35), Name = "Input"
         }, SectionAdd)
 
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 4),
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, Input)
+
+        Custom:Create("TextLabel", {
+          Font = Enum.Font.GothamBold, Text = Title_, TextColor3 = Color3.fromRGB(230, 230, 230),
+          TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 10, 0, 10), Size = UDim2.new(1, -180, 0, 13), Name = "InputTitle"
         }, Input)
-
-        local InputTitle = Custom:Create("TextLabel", {
-          Font = Enum.Font.GothamBold,
-          Text = Title,
-          TextColor3 = Color3.fromRGB(230, 230, 230),
-          TextSize = 13,
-          TextXAlignment = Enum.TextXAlignment.Left,
-          TextYAlignment = Enum.TextYAlignment.Top,
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.999,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          Position = UDim2.new(0, 10, 0, 10),
-          Size = UDim2.new(1, -180, 0, 13),
-          Name = "InputTitle",
-        }, Input)
-
-        local InputContent = Custom:Create("TextLabel", {
-          Font = Enum.Font.GothamBold,
-          Text = Content,
-          TextColor3 = Color3.fromRGB(255, 255, 255),
-          TextSize = 12,
-          TextTransparency = 0.6,
-          TextWrapped = true,
-          TextXAlignment = Enum.TextXAlignment.Left,
-          TextYAlignment = Enum.TextYAlignment.Bottom,
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.999,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          Position = UDim2.new(0, 10, 0, 23),
-          Size = UDim2.new(1, -180, 0, 12),
-          Name = "InputContent",
-          Parent = Input
-        })
-
-        local function UpdateInputSize()
-          local Ratio = InputContent.TextBounds.X / InputContent.AbsoluteSize.X
-          local Calculated = 12 + (12 * math.floor(Ratio))
-
-          InputContent.Size = UDim2.new(1, -180, 0, Calculated)
-          Input.Size = UDim2.new(1, 0, 0, InputContent.AbsoluteSize.Y + 33)
-        end
-      
-        UpdateInputSize()
-      
-        InputContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-          InputContent.TextWrapped = false
-          UpdateInputSize()
-          InputContent.TextWrapped = true
-          UpdateSizeSection()
-        end)
 
         local InputFrame = Custom:Create("Frame", {
-          AnchorPoint = Vector2.new(1, 0.5),
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.95,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          ClipsDescendants = true,
-          Position = UDim2.new(1, -7, 0.5, 0),
-          Size = UDim2.new(0, 148, 0, 30),
-          Name = "InputFrame"
+          AnchorPoint = Vector2.new(1, 0.5), BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+          BackgroundTransparency = 0.95, BorderSizePixel = 0, ClipsDescendants = true,
+          Position = UDim2.new(1, -7, 0.5, 0), Size = UDim2.new(0, 148, 0, 30), Name = "InputFrame"
         }, Input)
-    
 
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 4)
-        }, InputFrame)
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, InputFrame)
 
         local InputTextBox = Custom:Create("TextBox", {
-          CursorPosition = -1,
-          Font = Enum.Font.GothamBold,
-          PlaceholderColor3 = Color3.fromRGB(120, 120, 120),
-          PlaceholderText = "Write your input there",
-          Text = "",
-          TextColor3 = Color3.fromRGB(255, 255, 255),
-          TextSize = 12,
-          TextXAlignment = Enum.TextXAlignment.Left,
-          AnchorPoint = Vector2.new(0, 0.5),
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.999,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          Position = UDim2.new(0, 5, 0.5, 0),
-          Size = UDim2.new(1, -10, 1, -8),
-          Name = "InputTextBox"
+          Font = Enum.Font.GothamBold, PlaceholderText = "Write your input there",
+          PlaceholderColor3 = Color3.fromRGB(120, 120, 120), Text = Default,
+          TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 12,
+          TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 5, 0.5, 0), Size = UDim2.new(1, -10, 1, -8), Name = "InputTextBox"
         }, InputFrame)
 
         function Funcs_Input:Set(Value)
-					InputTextBox.Text = Value
-					Funcs_Input.Value = Value
-					Callback(Value)
-				end
+          InputTextBox.Text = Value
+          Funcs_Input.Value = Value
+          Callback(Value)
+        end
 
-				InputTextBox.FocusLost:Connect(function()
-					Funcs_Input:Set(InputTextBox.Text)
-				end)
+        InputTextBox.FocusLost:Connect(function()
+          Funcs_Input:Set(InputTextBox.Text)
+        end)
 
-				Funcs_Input:Set(Default)
-
+        Funcs_Input:Set(Default)
         ItemCount += 1
-				return Funcs_Input
+        return Funcs_Input
       end
 
       function Item:AddDropdown(Config)
-        local Title = Config[1] or Config.Title or ""
+        local Title_ = Config[1] or Config.Title or ""
         local Content = Config[2] or Config.Content or ""
         local Multi = Config[3] or Config.Multi or false
         local Options = Config[4] or Config.Options or {}
         local Default = Config[5] or Config.Default or {}
         local Callback = Config[6] or Config.Callback or function() end
-
         local Funcs_Dropdown = {Value = Default, Options = Options}
 
         local Dropdown = Custom:Create("Frame", {
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.935,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          LayoutOrder = ItemCount,
-          Size = UDim2.new(1, 0, 0, 35),
-          Name = "Dropdown"
+          BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.935,
+          BorderSizePixel = 0, LayoutOrder = ItemCount, Size = UDim2.new(1, 0, 0, 35), Name = "Dropdown"
         }, SectionAdd)
 
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, Dropdown)
+
         local DropdownButton = Custom:Create("TextButton", {
-          Font = Enum.Font.SourceSans,
-          Text = "",
-          TextColor3 = Color3.fromRGB(0, 0, 0),
-          TextSize = 14,
-          BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-          BackgroundTransparency = 0.999,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          Size = UDim2.new(1, 0, 1, 0),
-          Name = "ToggleButton"
+          Text = "", BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Size = UDim2.new(1, 0, 1, 0), Name = "ToggleButton"
         }, Dropdown)
 
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 4)
+        Custom:Create("TextLabel", {
+          Font = Enum.Font.GothamBold, Text = Title_, TextColor3 = Color3.fromRGB(230, 230, 230),
+          TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 10, 0, 10), Size = UDim2.new(1, -180, 0, 13), Name = "DropdownTitle"
         }, Dropdown)
-
-        local DropdownTitle = Custom:Create("TextLabel", {
-          Font = Enum.Font.GothamBold,
-          Text = Title,
-          TextColor3 = Color3.fromRGB(230, 230, 230),
-          TextSize = 13,
-          TextXAlignment = Enum.TextXAlignment.Left,
-          TextYAlignment = Enum.TextYAlignment.Top,
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.999,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          Position = UDim2.new(0, 10, 0, 10),
-          Size = UDim2.new(1, -180, 0, 13),
-          Name = "DropdownTitle",
-          Parent = Dropdown
-        })
-
-        local DropdownContent = Custom:Create("TextLabel", {
-          Font = Enum.Font.GothamBold,
-          Text = Content,
-          TextColor3 = Color3.fromRGB(255, 255, 255),
-          TextSize = 12,
-          TextTransparency = 0.6,
-          TextWrapped = true,
-          TextXAlignment = Enum.TextXAlignment.Left,
-          TextYAlignment = Enum.TextYAlignment.Bottom,
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.999,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          Position = UDim2.new(0, 10, 0, 23),
-          Size = UDim2.new(1, -180, 0, 12),
-          Name = "DropdownContent",
-          Parent = Dropdown
-        })
-        
-				DropdownContent.Size = UDim2.new(1, -180, 0, 12 + (12 * (DropdownContent.TextBounds.X // DropdownContent.AbsoluteSize.X)))
-				DropdownContent.TextWrapped = true
-				Dropdown.Size = UDim2.new(1, 0, 0, DropdownContent.AbsoluteSize.Y + 33)
-        
-        DropdownContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-          DropdownContent.TextWrapped = false
-            
-					DropdownContent.Size = UDim2.new(1, -180, 0, 12 + (12 * (DropdownContent.TextBounds.X // DropdownContent.AbsoluteSize.X)))
-					Dropdown.Size = UDim2.new(1, 0, 0, DropdownContent.AbsoluteSize.Y + 33)
-            
-          DropdownContent.TextWrapped = true
-
-          UpdateSizeSection()
-        end)
 
         local SelectOptionsFrame = Custom:Create("Frame", {
-          AnchorPoint = Vector2.new(1, 0.5),
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.95,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          Position = UDim2.new(1, -7, 0.5, 0),
-          Size = UDim2.new(0, 148, 0, 30),
-          Name = "SelectOptionsFrame",
-          LayoutOrder = CountDropdown
+          AnchorPoint = Vector2.new(1, 0.5), BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+          BackgroundTransparency = 0.95, BorderSizePixel = 0,
+          Position = UDim2.new(1, -7, 0.5, 0), Size = UDim2.new(0, 148, 0, 30),
+          Name = "SelectOptionsFrame", LayoutOrder = CountDropdown
         }, Dropdown)
 
-        Custom:Create("UICorner", {
-          CornerRadius = UDim.new(0, 4)
-        }, SelectOptionsFrame)
+        Custom:Create("UICorner", { CornerRadius = UDim.new(0, 4) }, SelectOptionsFrame)
 
         DropdownButton.Activated:Connect(function()
           if not MoreBlur.Visible then
             MoreBlur.Visible = true
-              
-            local tweenInfo = TweenInfo.new(0.1)
-
             DropPageLayout:JumpToIndex(SelectOptionsFrame.LayoutOrder)
-                            
-            local BlurTween = TweenService:Create(MoreBlur, tweenInfo, {BackgroundTransparency = 0.7})
-            local DropdownTween = TweenService:Create(DropdownSelect, tweenInfo, {Position = UDim2.new(1, -11, 0.5, 0)})
-              
-            BlurTween:Play()
-            DropdownTween:Play()
+            TweenService:Create(MoreBlur, TweenInfo.new(0.1), {BackgroundTransparency = 0.7}):Play()
+            TweenService:Create(DropdownSelect, TweenInfo.new(0.1), {Position = UDim2.new(1, -11, 0.5, 0)}):Play()
           end
         end)
 
         local OptionSelecting = Custom:Create("TextLabel", {
-          Font = Enum.Font.GothamBold,
-          Text = "",
-          TextColor3 = Color3.fromRGB(255, 255, 255),
-          TextSize = 12,
-          TextTransparency = 0.6,
-          TextWrapped = true,
-          TextXAlignment = Enum.TextXAlignment.Left,
-          AnchorPoint = Vector2.new(0, 0.5),
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.999,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          Position = UDim2.new(0, 5, 0.5, 0),
-          Size = UDim2.new(1, -30, 1, -8),
-          Name = "OptionSelecting",
-        }, SelectOptionsFrame)
-
-        local OptionImg = Custom:Create("ImageLabel", {
-          Image = "rbxassetid://90200523188815",
-          ImageColor3 = Color3.fromRGB(231, 231, 231),
-          AnchorPoint = Vector2.new(1, 0.5),
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.999,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          Position = UDim2.new(1, 0, 0.5, 0),
-          Size = UDim2.new(0, 25, 0, 25),
-          Name = "OptionImg",
+          Font = Enum.Font.GothamBold, Text = "Select Options",
+          TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 12, TextTransparency = 0.6,
+          TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+          AnchorPoint = Vector2.new(0, 0.5), BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Position = UDim2.new(0, 5, 0.5, 0), Size = UDim2.new(1, -30, 1, -8), Name = "OptionSelecting"
         }, SelectOptionsFrame)
 
         local ScrollSelect = Custom:Create("ScrollingFrame", {
-          CanvasSize = UDim2.new(0, 0, 0, 0),
-          ScrollBarImageColor3 = Color3.fromRGB(0, 0, 0),
-          ScrollBarThickness = 0,
-          Active = true,
-          LayoutOrder = CountDropdown,
-          BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-          BackgroundTransparency = 0.999,
-          BorderColor3 = Color3.fromRGB(0, 0, 0),
-          BorderSizePixel = 0,
-          Size = UDim2.new(1, 0, 1, 0),
-          Name = "ScrollSelect",
+          ScrollBarThickness = 0, Active = true, LayoutOrder = CountDropdown,
+          BackgroundTransparency = 0.999, BorderSizePixel = 0,
+          Size = UDim2.new(1, 0, 1, 0), Name = "ScrollSelect", CanvasSize = UDim2.new(0, 0, 0, 0)
         }, DropdownFolder)
 
-        Custom:Create("UIListLayout", {
-          Padding = UDim.new(0, 3),
-          SortOrder = Enum.SortOrder.LayoutOrder,
-        }, ScrollSelect)
+        Custom:Create("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, ScrollSelect)
 
         local SearchBar = Custom:Create("TextBox", {
-          Font = Enum.Font.GothamBold,
-          PlaceholderText = "Search",
-          PlaceholderColor3 = Color3.fromRGB(120, 120, 120),
-          Text = "",
-          TextColor3 = Color3.fromRGB(255, 255, 255),
-          TextSize = 12,
-          BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-          BackgroundTransparency = 0.9,
-          BorderColor3 = Color3.fromRGB(255, 0, 0),
-          BorderSizePixel = 1,
-          Size = UDim2.new(1, 0, 0, 20),
-          Name = "SearchBar"
+          Font = Enum.Font.GothamBold, PlaceholderText = "Search",
+          PlaceholderColor3 = Color3.fromRGB(120, 120, 120), Text = "",
+          TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 12,
+          BackgroundColor3 = Color3.fromRGB(0, 0, 0), BackgroundTransparency = 0.9,
+          BorderSizePixel = 1, Size = UDim2.new(1, 0, 0, 20), Name = "SearchBar"
         }, ScrollSelect)
 
         SearchBar:GetPropertyChangedSignal("Text"):Connect(function()
           local SearchText = string.lower(SearchBar.Text)
-
           for _, v in pairs(ScrollSelect:GetChildren()) do
-            if v:IsA("Frame") and v.Name == "Option" and v.Name ~= "SearchBar" then
+            if v:IsA("Frame") and v.Name == "Option" then
               local OptionText = v:FindFirstChild("OptionText")
               if OptionText then
                 v.Visible = string.find(string.lower(OptionText.Text), SearchText) ~= nil
@@ -2068,25 +1174,18 @@ function Speed_Library:CreateWindow(Config)
             end
           end
         end
-        
+
         function Funcs_Dropdown:Set(Value)
           Funcs_Dropdown.Value = Value or Funcs_Dropdown.Value
-
           for _, Drop in pairs(ScrollSelect:GetChildren()) do
             if Drop.Name ~= "UIListLayout" and Drop.Name ~= "SearchBar" then
               local isTextFound = table.find(Funcs_Dropdown.Value, Drop.OptionText.Text)
-              local tweenInfoInOut = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
-
-              local Size = isTextFound and UDim2.new(0, 1, 0, 12) or UDim2.new(0, 0, 0, 0)
-              local BackgroundTransparency = isTextFound and 0.935 or 0.999
-              local Transparency = isTextFound and 0 or 0.999
-          
-              TweenService:Create(Drop.ChooseFrame, tweenInfoInOut, {Size = Size}):Play()
-              TweenService:Create(Drop.ChooseFrame.UIStroke, tweenInfoInOut, {Transparency = Transparency}):Play()
-              TweenService:Create(Drop, tweenInfoInOut, {BackgroundTransparency = BackgroundTransparency}):Play()
+              local ti = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+              TweenService:Create(Drop.ChooseFrame, ti, {Size = isTextFound and UDim2.new(0, 1, 0, 12) or UDim2.new(0, 0, 0, 0)}):Play()
+              TweenService:Create(Drop.ChooseFrame.UIStroke, ti, {Transparency = isTextFound and 0 or 0.999}):Play()
+              TweenService:Create(Drop, ti, {BackgroundTransparency = isTextFound and 0.935 or 0.999}):Play()
             end
           end
-        
           local DropdownValueTable = table.concat(Funcs_Dropdown.Value, ", ")
           OptionSelecting.Text = DropdownValueTable ~= "" and DropdownValueTable or "Select Options"
           Callback(Funcs_Dropdown.Value)
@@ -2094,75 +1193,37 @@ function Speed_Library:CreateWindow(Config)
 
         function Funcs_Dropdown:AddOption(OptionName)
           OptionName = OptionName or "Option"
-  
           local Option = Custom:Create("Frame", {
-            BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-            BackgroundTransparency = 0.999,
-            BorderColor3 = Color3.fromRGB(0, 0, 0),
-            BorderSizePixel = 0,
-            LayoutOrder = DropCount,
-            Size = UDim2.new(1, 0, 0, 30),
-            Name = "Option"
+            BackgroundTransparency = 0.999, BorderSizePixel = 0,
+            LayoutOrder = DropCount, Size = UDim2.new(1, 0, 0, 30), Name = "Option"
           }, ScrollSelect)
-  
-          Custom:Create("UICorner", {
-            CornerRadius = UDim.new(0, 3)
-          }, Option)
-  
+
+          Custom:Create("UICorner", { CornerRadius = UDim.new(0, 3) }, Option)
+
           local OptionButton = Custom:Create("TextButton", {
-            Font = Enum.Font.GothamBold,
-            Text = "",
-            TextColor3 = Color3.fromRGB(255, 255, 255),
-            TextSize = 13,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-            BackgroundTransparency = 0.999,
-            BorderColor3 = Color3.fromRGB(0, 0, 0),
-            BorderSizePixel = 0,
-            Size = UDim2.new(1, 0, 1, 0),
-            Name = "OptionButton"
+            Text = "", BackgroundTransparency = 0.999, BorderSizePixel = 0,
+            Size = UDim2.new(1, 0, 1, 0), Name = "OptionButton"
           }, Option)
-  
+
           Custom:Create("TextLabel", {
-            Font = Enum.Font.GothamBold,
-            Text = OptionName,
-            TextSize = 13,
-            TextColor3 = Color3.fromRGB(230, 230, 230),
-            TextXAlignment = Enum.TextXAlignment.Left,
-            TextYAlignment = Enum.TextYAlignment.Top,
-            BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-            BackgroundTransparency = 0.999,
-            BorderColor3 = Color3.fromRGB(0, 0, 0),
-            BorderSizePixel = 0,
-            Position = UDim2.new(0, 8, 0, 8),
-            Size = UDim2.new(1, -100, 0, 13),
-            Name = "OptionText"
+            Font = Enum.Font.GothamBold, Text = OptionName, TextSize = 13,
+            TextColor3 = Color3.fromRGB(230, 230, 230), TextXAlignment = Enum.TextXAlignment.Left,
+            TextYAlignment = Enum.TextYAlignment.Top, BackgroundTransparency = 0.999, BorderSizePixel = 0,
+            Position = UDim2.new(0, 8, 0, 8), Size = UDim2.new(1, -100, 0, 13), Name = "OptionText"
           }, Option)
-  
+
           local ChooseFrame = Custom:Create("Frame", {
-            AnchorPoint = Vector2.new(0, 0.5),
-            BackgroundColor3 = Custom.ColorRGB,
-            BorderColor3 = Color3.fromRGB(0, 0, 0),
-            BorderSizePixel = 0,
-            Position = UDim2.new(0, 2, 0.5, 0),
-            Size = UDim2.new(0, 0, 0, 0),
-            Name = "ChooseFrame"
+            AnchorPoint = Vector2.new(0, 0.5), BackgroundColor3 = Custom.ColorRGB,
+            BorderSizePixel = 0, Position = UDim2.new(0, 2, 0.5, 0),
+            Size = UDim2.new(0, 0, 0, 0), Name = "ChooseFrame"
           }, Option)
-  
-          Custom:Create("UIStroke", {
-            Color = Custom.ColorRGB,
-            Thickness = 1.6,
-            Transparency = 0.999
-          }, ChooseFrame)
-  
+
+          Custom:Create("UIStroke", { Color = Custom.ColorRGB, Thickness = 1.6, Transparency = 0.999 }, ChooseFrame)
           Custom:Create("UICorner", {}, ChooseFrame)
-  
+
           OptionButton.Activated:Connect(function()
-
             CircleClick(OptionButton, Player:GetMouse().X, Player:GetMouse().Y)
-        
             local isOptionSelected = Option.BackgroundTransparency > 0.95
-
             if Multi then
               if isOptionSelected then
                 if not table.find(Funcs_Dropdown.Value, OptionName) then
@@ -2171,51 +1232,42 @@ function Speed_Library:CreateWindow(Config)
               else
                 for i, value in ipairs(Funcs_Dropdown.Value) do
                   if value == OptionName then
-                    table.remove(Funcs_Dropdown.Value, i)
-                    break
+                    table.remove(Funcs_Dropdown.Value, i); break
                   end
                 end
               end
             else
               Funcs_Dropdown.Value = {OptionName}
             end
-
             Funcs_Dropdown:Set(Funcs_Dropdown.Value)
           end)
-        
+
           local function UpdateCanvasSize()
             local OffsetY = 0
-
             for _, child in ipairs(ScrollSelect:GetChildren()) do
               if child.Name ~= "UIListLayout" and child.Name ~= "SearchBar" then
                 OffsetY = OffsetY + 5 + child.Size.Y.Offset
               end
             end
-
             ScrollSelect.CanvasSize = UDim2.new(0, 0, 0, OffsetY)
           end
-        
-          UpdateCanvasSize()
 
+          UpdateCanvasSize()
           DropCount += 1
         end
 
         function Funcs_Dropdown:Refresh(RefreshList, Selecting)
           RefreshList = RefreshList or {}
           Selecting = Selecting or {}
-          
           Funcs_Dropdown:Clear()
-          
           for _, Drop in ipairs(RefreshList) do
             Funcs_Dropdown:AddOption(Drop)
           end
-      
           Funcs_Dropdown.Options = RefreshList
           Funcs_Dropdown:Set(Selecting)
         end
-      
+
         Funcs_Dropdown:Refresh(Funcs_Dropdown.Options, Funcs_Dropdown.Value)
-      
         ItemCount += 1
         CountDropdown += 1
         return Funcs_Dropdown
@@ -2232,10 +1284,13 @@ function Speed_Library:CreateWindow(Config)
   return Tabs
 end
 
+-- =========================================================
+-- HUB CORE
+-- =========================================================
 
 local G = getgenv()
 local MultiHub = {
-	Version = "1.0.0",
+	Version = "1.0.2",
 	Title = "Estudant Project X",
 	Alive = true,
 	Games = {},
@@ -2278,25 +1333,12 @@ pcall(function()
 	end
 end)
 
-local function doRequest(options)
-	local fn = (syn and syn.request) or (http and http.request) or http_request or _G.request
-	if not fn then
-		return nil
-	end
-	local ok, res = pcall(fn, options)
-	if not ok or type(res) ~= "table" then
-		return nil
-	end
-	return res.Body or res.body
-end
-
 function MultiHub.HttpGet(url)
-	return request({ Url = url, Method = "GET" })
-end
-
-function MultiHub.HasHttp()
 	local fn = (syn and syn.request) or (http and http.request) or http_request or request
-	return type(fn) == "function"
+	if not fn then return nil end
+	local ok, res = pcall(fn, { Url = url, Method = "GET" })
+	if not ok or type(res) ~= "table" then return nil end
+	return res.Body or res.body
 end
 
 function MultiHub.HasHttp()
@@ -2341,9 +1383,7 @@ local function serverHop()
 		MultiHub.Notify("Server Hop", "Your executor blocked HTTP. Use Rejoin.")
 		return
 	end
-	local ok, data = pcall(function()
-		return HHttp:JSONDecode(body)
-	end)
+	local ok, data = pcall(function() return HHttp:JSONDecode(body) end)
 	if not ok or type(data) ~= "table" or type(data.data) ~= "table" then
 		MultiHub.Notify("Server Hop", "Failed to list servers")
 		return
@@ -2438,12 +1478,14 @@ if hubGui then
 	task.spawn(function()
 		while hubGui.Parent do
 			task.wait(1)
-			pcall(function()
-				uiScale.Scale = computeScale()
-			end)
+			pcall(function() uiScale.Scale = computeScale() end)
 		end
 	end)
 end
+
+-- =========================================================
+-- TABS UNIVERSAIS
+-- =========================================================
 
 local HomeTab = Window:CreateTab({ Name = "Home" })
 local homeStatus = HomeTab:AddSection("Status", true)
@@ -2488,24 +1530,18 @@ uniInfo:AddParagraph({ Title = "Executor HTTP", Content = MultiHub.HasHttp() and
 
 function MultiHub.CurrentDef()
 	local byPlace = MultiHub.Games[tostring(game.PlaceId)]
-	if byPlace then
-		return byPlace
-	end
+	if byPlace then return byPlace end
 	return MultiHub.Games["gid:" .. tostring(game.GameId)]
 end
 
 function MultiHub.IsCurrent(def)
 	local pid = tostring(game.PlaceId)
 	for _, id in ipairs(def.PlaceIds or {}) do
-		if tostring(id) == pid then
-			return true
-		end
+		if tostring(id) == pid then return true end
 	end
 	local gid = tostring(game.GameId)
 	for _, id in ipairs(def.GameIds or {}) do
-		if tostring(id) == gid then
-			return true
-		end
+		if tostring(id) == gid then return true end
 	end
 	return false
 end
@@ -2527,9 +1563,7 @@ function MultiHub.RefreshHome()
 end
 
 function MultiHub.RegisterGame(placeIds, def)
-	if type(placeIds) == "number" then
-		placeIds = { placeIds }
-	end
+	if type(placeIds) == "number" then placeIds = { placeIds } end
 	def = def or {}
 	def.Name = def.Name or "Game"
 	def.PlaceIds = placeIds
@@ -2558,12 +1592,15 @@ end
 
 MultiHub.RefreshHome()
 
+-- =========================================================
+-- DEAD RAILS ENGINE
+-- =========================================================
+
 local DRPlayers = game:GetService("Players")
 local DRPlayer = DRPlayers.LocalPlayer
 local DRRun = game:GetService("RunService")
 local DRUIS = game:GetService("UserInputService")
 local DRWorkspace = workspace
-local DRTeleport = game:GetService("TeleportService")
 local DRRS = game:GetService("ReplicatedStorage")
 
 local DRConns = {}
@@ -2573,50 +1610,31 @@ local function bind(signal, fn)
 	return conn
 end
 
-local function drChar()
-	return DRPlayer.Character
-end
-
+local function drChar() return DRPlayer.Character end
 local function drHum()
 	local c = drChar()
 	return c and c:FindFirstChildOfClass("Humanoid")
 end
-
 local function drHRP()
 	local c = drChar()
 	return c and c:FindFirstChild("HumanoidRootPart")
 end
 
 local DRState = {
-	speed = 32,
-	speedOn = false,
-	jump = 100,
-	jumpOn = false,
-	infJump = false,
-	fly = false,
-	flySpeed = 120,
-	flyVertical = 0,
+	speed = 32, speedOn = false,
+	jump = 100, jumpOn = false, infJump = false,
+	fly = false, flySpeed = 120, flyVertical = 0,
 	noclip = false,
-	aimbot = false,
-	aimFov = 220,
-	aimSmooth = 0.35,
-	aimPart = "Head",
-	killAura = false,
-	auraRange = 15,
-	weaponAura = false,
-	weaponRange = 20,
-	espPlayers = false,
-	espNpcs = false,
-	espItems = false,
-	itemMagnet = false,
-	magnetRange = 30,
+	aimbot = false, aimFov = 220, aimSmooth = 0.35, aimPart = "Head",
+	killAura = false, auraRange = 15,
+	weaponAura = false, weaponRange = 20,
+	espPlayers = false, espNpcs = false, espItems = false,
+	itemMagnet = false, magnetRange = 30,
+	itemSpawner = false,
 	autoPrompts = false,
 	autoBond = false,
-	bringAuto = false,
-	bringDistance = 30,
-	bringHeight = 3,
-	spawnItem = "bond",
-	spawnLoop = false,
+	bringAuto = false, bringDistance = 30, bringHeight = 3,
+	spawnItem = "bond", spawnLoop = false,
 	tpName = "",
 }
 
@@ -2655,8 +1673,7 @@ resolveRemotes()
 local ITEM_FOLDERS = { "RuntimeItems", "ObjectModels" }
 
 local function itemModels()
-	local list = {}
-	local seen = {}
+	local list, seen = {}, {}
 	for _, folderName in ipairs(ITEM_FOLDERS) do
 		local folder = DRWorkspace:FindFirstChild(folderName)
 		if folder then
@@ -2672,9 +1689,7 @@ local function itemModels()
 end
 
 local function itemRoot(m)
-	if m:IsA("BasePart") then
-		return m
-	end
+	if m:IsA("BasePart") then return m end
 	return m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true) or m:FindFirstChild("Handle")
 end
 
@@ -2682,9 +1697,7 @@ local function entityId(m)
 	local id = m:GetAttribute("serverEntity")
 	if id == nil then
 		local root = itemRoot(m)
-		if root then
-			id = root:GetAttribute("serverEntity")
-		end
+		if root then id = root:GetAttribute("serverEntity") end
 	end
 	if id == nil and m.PrimaryPart then
 		id = m.PrimaryPart:GetAttribute("serverEntity")
@@ -2696,17 +1709,13 @@ local function findSack()
 	local char = drChar()
 	if char then
 		for _, t in ipairs(char:GetChildren()) do
-			if t:IsA("Tool") and t.Name:lower():find("sack", 1, true) then
-				return t
-			end
+			if t:IsA("Tool") and t.Name:lower():find("sack", 1, true) then return t end
 		end
 	end
 	local backpack = DRPlayer:FindFirstChild("Backpack")
 	if backpack then
 		for _, t in ipairs(backpack:GetChildren()) do
-			if t:IsA("Tool") and t.Name:lower():find("sack", 1, true) then
-				return t
-			end
+			if t:IsA("Tool") and t.Name:lower():find("sack", 1, true) then return t end
 		end
 	end
 	return nil
@@ -2716,9 +1725,7 @@ local function equipSack()
 	local sack = findSack()
 	local hum = drHum()
 	if sack and hum and sack.Parent ~= drChar() then
-		pcall(function()
-			hum:EquipTool(sack)
-		end)
+		pcall(function() hum:EquipTool(sack) end)
 	end
 	return sack
 end
@@ -2743,43 +1750,69 @@ local function touchPart(part)
 end
 
 local function storeEntity(id)
-	if id == nil then
-		return 0
-	end
+	if id == nil then return 0 end
 	local fired = 0
 	if DRRemotes.Store then
-		pcall(function()
-			DRRemotes.Store:FireServer(id)
-		end)
-		fired = fired + 1
+		pcall(function() DRRemotes.Store:FireServer(id) end); fired += 1
 	end
 	if DRRemotes.Pickup then
-		pcall(function()
-			DRRemotes.Pickup:FireServer(id)
-		end)
-		fired = fired + 1
+		pcall(function() DRRemotes.Pickup:FireServer(id) end); fired += 1
 	end
 	if DRRemotes.Actionable then
-		pcall(function()
-			DRRemotes.Actionable:FireServer(id)
-		end)
-		fired = fired + 1
+		pcall(function() DRRemotes.Actionable:FireServer(id) end); fired += 1
 	end
 	if DRRemotes.C_ActivateObject then
-		pcall(function()
-			DRRemotes.C_ActivateObject:FireServer(id)
-		end)
-		fired = fired + 1
+		pcall(function() DRRemotes.C_ActivateObject:FireServer(id) end); fired += 1
 	end
 	return fired
+end
+
+-- =========================================================
+-- FOX NAME STYLE: forceCollectItem + Item Spawner
+-- =========================================================
+
+-- Fluxo do Fox Name:
+-- 1) Dispara RequestStartDrag com o ID do item (faz o servidor "mover" o item até você)
+-- 2) Teleporta o item para a frente do HRP local (garantia visual/física)
+-- 3) firetouchinterest para registrar contato
+-- 4) Dispara Store / Pickup / Actionable / C_ActivateObject para coletar
+local function forceCollectItem(m)
+	local hrp0 = drHRP()
+	local root = itemRoot(m)
+	if not hrp0 or not root or not m.Parent then return false end
+	local id = entityId(m)
+
+	-- Passo 1: RequestStartDrag (Fox Name replica isso primeiro)
+	if DRRemotes.RequestStartDrag and id ~= nil then
+		pcall(function()
+			DRRemotes.RequestStartDrag:FireServer(id)
+		end)
+	end
+
+	-- Passo 2: teleporta o item para a frente do HRP local
+	local dest = hrp0.CFrame + hrp0.CFrame.LookVector * 3
+	if m:IsA("BasePart") then
+		root.CFrame = dest
+	else
+		pcall(function() m:PivotTo(dest) end)
+		if root and root.Parent then
+			root.CFrame = dest
+		end
+	end
+	task.wait(0.06)
+
+	-- Passo 3: touch interest
+	touchPart(root)
+
+	-- Passo 4: coleta via remotes
+	storeEntity(id)
+	return true
 end
 
 local function collectBondItem(m)
 	local hrp0 = drHRP()
 	local root = itemRoot(m)
-	if not hrp0 or not root then
-		return false
-	end
+	if not hrp0 or not root then return false end
 	hrp0.CFrame = root.CFrame + Vector3.new(0, 3, 0)
 	task.wait(0.12)
 	touchPart(root)
@@ -2791,9 +1824,7 @@ local function collectBondsOnce()
 	local sack = equipSack()
 	local n = 0
 	for _, m in ipairs(bondList()) do
-		if collectBondItem(m) then
-			n = n + 1
-		end
+		if collectBondItem(m) then n += 1 end
 	end
 	return n, sack ~= nil
 end
@@ -2806,9 +1837,7 @@ local function bondLoop()
 		else
 			equipSack()
 			for _, m in ipairs(bonds) do
-				if not DRState.autoBond or not MultiHub.Alive then
-					break
-				end
+				if not DRState.autoBond or not MultiHub.Alive then break end
 				collectBondItem(m)
 			end
 			task.wait(0.3)
@@ -2819,16 +1848,10 @@ end
 local npcCache = {}
 
 local function isNPC(model)
-	if not model:IsA("Model") then
-		return false
-	end
+	if not model:IsA("Model") then return false end
 	local hum = model:FindFirstChildOfClass("Humanoid")
-	if not hum or hum.Health <= 0 then
-		return false
-	end
-	if DRPlayers:GetPlayerFromCharacter(model) then
-		return false
-	end
+	if not hum or hum.Health <= 0 then return false end
+	if DRPlayers:GetPlayerFromCharacter(model) then return false end
 	return model:FindFirstChild("HumanoidRootPart") ~= nil or model:FindFirstChild("Head") ~= nil
 end
 
@@ -2853,17 +1876,13 @@ task.spawn(function()
 			end
 			return found
 		end)
-		if ok then
-			npcCache = list
-		end
+		if ok then npcCache = list end
 	end
 end)
 
 local function closestNPCByDistance(maxDist)
 	local hrp0 = drHRP()
-	if not hrp0 then
-		return nil
-	end
+	if not hrp0 then return nil end
 	local best, bestDist
 	for _, m in ipairs(npcCache) do
 		if m.Parent then
@@ -2871,8 +1890,7 @@ local function closestNPCByDistance(maxDist)
 			if root then
 				local d = (root.Position - hrp0.Position).Magnitude
 				if d <= maxDist and (not bestDist or d < bestDist) then
-					bestDist = d
-					best = m
+					bestDist = d; best = m
 				end
 			end
 		end
@@ -2883,9 +1901,7 @@ end
 local function closestNPCOnScreen(fov, partName)
 	local hrp0 = drHRP()
 	local cam = DRWorkspace.CurrentCamera
-	if not hrp0 or not cam then
-		return nil
-	end
+	if not hrp0 or not cam then return nil end
 	local center = cam.ViewportSize / 2
 	local best, bestDist
 	for _, m in ipairs(npcCache) do
@@ -2896,8 +1912,7 @@ local function closestNPCOnScreen(fov, partName)
 				if onScreen then
 					local sd = (Vector2.new(sp.X, sp.Y) - center).Magnitude
 					if sd <= fov and (not bestDist or sd < bestDist) then
-						bestDist = sd
-						best = m
+						bestDist = sd; best = m
 					end
 				end
 			end
@@ -2910,10 +1925,8 @@ local function killAllNPCs()
 	local n = 0
 	for _, m in ipairs(npcCache) do
 		if m.Parent then
-			pcall(function()
-				m:BreakJoints()
-			end)
-			n = n + 1
+			pcall(function() m:BreakJoints() end)
+			n += 1
 		end
 	end
 	return n
@@ -2921,30 +1934,19 @@ end
 
 local function equippedTool()
 	local char = drChar()
-	if not char then
-		return nil
-	end
+	if not char then return nil end
 	local tool = char:FindFirstChildOfClass("Tool")
-	if not tool then
-		return nil
-	end
-	if not tool:FindFirstChild("Handle") then
-		return nil
-	end
+	if not tool or not tool:FindFirstChild("Handle") then return nil end
 	return tool
 end
 
 local function aimAtPosition(position)
 	local cam = DRWorkspace.CurrentCamera
-	if cam then
-		cam.CFrame = CFrame.lookAt(cam.CFrame.Position, position)
-	end
+	if cam then cam.CFrame = CFrame.lookAt(cam.CFrame.Position, position) end
 end
 
 local function swingTool(tool)
-	pcall(function()
-		tool:Activate()
-	end)
+	pcall(function() tool:Activate() end)
 	if DRRemotes.SwingMelee then
 		local cam = DRWorkspace.CurrentCamera
 		if cam then
@@ -2955,6 +1957,9 @@ local function swingTool(tool)
 	end
 end
 
+-- =========================================================
+-- FOX NAME STYLE: Weapon Aura (swing + melee remote)
+-- =========================================================
 task.spawn(function()
 	while MultiHub.Alive do
 		task.wait(0.05)
@@ -2968,9 +1973,7 @@ task.spawn(function()
 						aimAtPosition(target.Position)
 					end
 					for _ = 1, 5 do
-						if not DRState.weaponAura or not MultiHub.Alive then
-							break
-						end
+						if not DRState.weaponAura or not MultiHub.Alive then break end
 						swingTool(tool)
 					end
 				end
@@ -2982,89 +1985,59 @@ end)
 local TRAIN_NAMES = { "Train", "ghost", "presidential", "default", "yeat", "christmas_event_2025", "dracula", "frost", "wooden", "armor", "passenger", "cattle", "locomotive" }
 
 local function isTrainModel(m)
-	if not m:IsA("Model") then
-		return false
-	end
+	if not m:IsA("Model") then return false end
 	return m:FindFirstChild("ConductorSeat", true) ~= nil or m:FindFirstChild("TrainControls", true) ~= nil
 end
 
 local function findTrain()
 	local direct = DRWorkspace:FindFirstChild("Train")
-	if direct and direct:IsA("Model") then
-		return direct
-	end
+	if direct and direct:IsA("Model") then return direct end
 	for _, name in ipairs(TRAIN_NAMES) do
 		local m = DRWorkspace:FindFirstChild(name)
-		if m and isTrainModel(m) then
-			return m
-		end
+		if m and isTrainModel(m) then return m end
 	end
 	for _, m in ipairs(DRWorkspace:GetChildren()) do
-		if isTrainModel(m) then
-			return m
-		end
+		if isTrainModel(m) then return m end
 	end
 	return nil
 end
 
 local function modelCFrame(m)
-	local ok, cf = pcall(function()
-		return m:GetPivot()
-	end)
-	if ok and cf then
-		return cf
-	end
+	local ok, cf = pcall(function() return m:GetPivot() end)
+	if ok and cf then return cf end
 	local part = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true)
 	return part and part.CFrame
 end
 
 local function moveItemTo(m, cf)
-	if m:IsA("BasePart") then
-		m.CFrame = cf
-		return true
-	end
-	local ok = pcall(function()
-		m:PivotTo(cf)
-	end)
-	if ok then
-		return true
-	end
+	if m:IsA("BasePart") then m.CFrame = cf; return true end
+	local ok = pcall(function() m:PivotTo(cf) end)
+	if ok then return true end
 	local root = itemRoot(m)
-	if root then
-		root.CFrame = cf
-		return true
-	end
+	if root then root.CFrame = cf; return true end
 	return false
 end
 
 local function bringItemsToTrain()
 	local train = findTrain()
-	if not train then
-		return 0, false
-	end
+	if not train then return 0, false end
 	local base = modelCFrame(train)
-	if not base then
-		return 0, false
-	end
+	if not base then return 0, false end
 	local target = base * CFrame.new(0, DRState.bringHeight, DRState.bringDistance)
 	local moved = 0
 	local index = 0
 	for _, m in ipairs(itemModels()) do
 		local root = itemRoot(m)
 		if root and m.Name:lower() ~= "chair" then
-			index = index + 1
+			index += 1
 			local offset = CFrame.new(((index - 1) % 8) * 3, 0, math.floor((index - 1) / 8) * 3)
 			local dest = target * offset
 			if (root.Position - dest.Position).Magnitude > 25 then
 				local id = entityId(m)
 				if DRRemotes.RequestStartDrag and id ~= nil then
-					pcall(function()
-						DRRemotes.RequestStartDrag:FireServer(id)
-					end)
+					pcall(function() DRRemotes.RequestStartDrag:FireServer(id) end)
 				end
-				if moveItemTo(m, dest) then
-					moved = moved + 1
-				end
+				if moveItemTo(m, dest) then moved += 1 end
 			end
 		end
 	end
@@ -3091,38 +2064,35 @@ local function findItemEntity(name)
 		local n = m.Name:lower()
 		if n == name or n:find(name, 1, true) then
 			local id = entityId(m)
-			if id ~= nil then
-				return m, id
-			end
+			if id ~= nil then return m, id end
 		end
 	end
 end
 
+-- Fox Name style: spawnAttempt usa RequestStartDrag + Store para forçar spawn
 local function spawnAttempt(name)
 	local model, id = findItemEntity(name)
-	if not id then
-		return 0, false
-	end
+	if not id then return 0, false end
 	local fires = 0
+
+	-- Fox Name: primeiro dispara RequestStartDrag
+	if DRRemotes.RequestStartDrag then
+		pcall(function() DRRemotes.RequestStartDrag:FireServer(id) end)
+		fires += 1
+	end
 	if DRRemotes.Store then
 		for _ = 1, 5 do
-			pcall(function()
-				DRRemotes.Store:FireServer(id)
-			end)
-			fires = fires + 1
+			pcall(function() DRRemotes.Store:FireServer(id) end)
+			fires += 1
 		end
 	end
 	if DRRemotes.Pickup then
-		pcall(function()
-			DRRemotes.Pickup:FireServer(id)
-		end)
-		fires = fires + 1
+		pcall(function() DRRemotes.Pickup:FireServer(id) end)
+		fires += 1
 	end
 	if DRRemotes.Actionable then
-		pcall(function()
-			DRRemotes.Actionable:FireServer(id)
-		end)
-		fires = fires + 1
+		pcall(function() DRRemotes.Actionable:FireServer(id) end)
+		fires += 1
 	end
 	return fires, model ~= nil
 end
@@ -3134,14 +2104,26 @@ local function spawnLoop()
 	end
 end
 
+-- Fox Name style Item Spawner loop (varre tudo e coleta)
+local function itemSpawnerLoop()
+	while DRState.itemSpawner and MultiHub.Alive do
+		for _, m in ipairs(itemModels()) do
+			if not DRState.itemSpawner or not MultiHub.Alive then break end
+			local n = m.Name:lower()
+			if n:find(DRState.spawnItem:lower(), 1, true) then
+				forceCollectItem(m)
+			end
+		end
+		task.wait(0.3)
+	end
+end
+
 local espScale = 1
 local EspStore = { npcs = {}, players = {}, items = {} }
 local EspGui
 
 local function getEspGui()
-	if EspGui and EspGui.Parent then
-		return EspGui
-	end
+	if EspGui and EspGui.Parent then return EspGui end
 	EspGui = Instance.new("ScreenGui")
 	EspGui.Name = "EstudantXESP"
 	EspGui.ResetOnSpawn = false
@@ -3191,9 +2173,7 @@ local function updateGroup(store, enabled, color, prefix, includePlayers)
 	local function handle(model)
 		local part = model:FindFirstChild("Head") or model:FindFirstChild("HumanoidRootPart")
 		local hum = model:FindFirstChildOfClass("Humanoid")
-		if not part or not hum then
-			return
-		end
+		if not part or not hum then return end
 		seen[part] = true
 		local bb = store[part]
 		if not bb or not bb.Parent then
@@ -3208,23 +2188,16 @@ local function updateGroup(store, enabled, color, prefix, includePlayers)
 	end
 	if enabled then
 		for _, m in ipairs(npcCache) do
-			if m.Parent then
-				handle(m)
-			end
+			if m.Parent then handle(m) end
 		end
 		if includePlayers then
 			for _, plr in ipairs(DRPlayers:GetPlayers()) do
-				if plr ~= DRPlayer and plr.Character then
-					handle(plr.Character)
-				end
+				if plr ~= DRPlayer and plr.Character then handle(plr.Character) end
 			end
 		end
 	end
 	for part, bb in pairs(store) do
-		if not seen[part] then
-			bb:Destroy()
-			store[part] = nil
-		end
+		if not seen[part] then bb:Destroy(); store[part] = nil end
 	end
 end
 
@@ -3250,10 +2223,7 @@ local function updateItemESP()
 		end
 	end
 	for part, bb in pairs(EspStore.items) do
-		if not seen[part] then
-			bb:Destroy()
-			EspStore.items[part] = nil
-		end
+		if not seen[part] then bb:Destroy(); EspStore.items[part] = nil end
 	end
 end
 
@@ -3271,9 +2241,7 @@ end)
 
 local function applyMovement()
 	local hum = drHum()
-	if not hum then
-		return
-	end
+	if not hum then return end
 	hum.UseJumpPower = true
 	hum.WalkSpeed = DRState.speedOn and DRState.speed or 16
 	hum.JumpPower = DRState.jumpOn and DRState.jump or 50
@@ -3281,14 +2249,8 @@ end
 
 local function setFly(on)
 	DRState.fly = on
-	if DRState.flyBV then
-		DRState.flyBV:Destroy()
-		DRState.flyBV = nil
-	end
-	if DRState.flyBG then
-		DRState.flyBG:Destroy()
-		DRState.flyBG = nil
-	end
+	if DRState.flyBV then DRState.flyBV:Destroy(); DRState.flyBV = nil end
+	if DRState.flyBG then DRState.flyBG:Destroy(); DRState.flyBG = nil end
 	local hrp0 = drHRP()
 	if on and hrp0 then
 		local bv = Instance.new("BodyVelocity")
@@ -3306,46 +2268,23 @@ local function setFly(on)
 	end
 end
 
-local function flyVertical(dir)
-	DRState.flyVertical = dir
-	task.delay(0.8, function()
-		if DRState.flyVertical == dir then
-			DRState.flyVertical = 0
-		end
-	end)
-end
-
 bind(DRRun.RenderStepped, function()
-	if not DRState.fly then
-		return
-	end
+	if not DRState.fly then return end
 	local hrp0 = drHRP()
-	if not hrp0 then
-		return
-	end
-	if not DRState.flyBV or DRState.flyBV.Parent ~= hrp0 then
-		setFly(true)
-	end
+	if not hrp0 then return end
+	if not DRState.flyBV or DRState.flyBV.Parent ~= hrp0 then setFly(true) end
 	local cam = DRWorkspace.CurrentCamera
-	if not cam or not DRState.flyBV then
-		return
-	end
+	if not cam or not DRState.flyBV then return end
 	local mv = DRUIS:GetMoveVector()
 	local dir = Vector3.new(0, 0, 0)
 	if mv.Magnitude > 0 then
 		dir = cam.CFrame.LookVector * -mv.Z + cam.CFrame.RightVector * mv.X
 	end
 	local vertical = DRState.flyVertical or 0
-	if DRUIS:IsKeyDown(Enum.KeyCode.Space) then
-		vertical = 1
-	end
-	if DRUIS:IsKeyDown(Enum.KeyCode.LeftShift) or DRUIS:IsKeyDown(Enum.KeyCode.LeftControl) then
-		vertical = -1
-	end
+	if DRUIS:IsKeyDown(Enum.KeyCode.Space) then vertical = 1 end
+	if DRUIS:IsKeyDown(Enum.KeyCode.LeftShift) or DRUIS:IsKeyDown(Enum.KeyCode.LeftControl) then vertical = -1 end
 	dir = dir + Vector3.new(0, vertical, 0)
-	if dir.Magnitude > 0 then
-		dir = dir.Unit
-	end
+	if dir.Magnitude > 0 then dir = dir.Unit end
 	DRState.flyBV.Velocity = dir * DRState.flySpeed
 	DRState.flyBG.CFrame = cam.CFrame
 end)
@@ -3353,29 +2292,28 @@ end)
 bind(DRUIS.JumpRequest, function()
 	if DRState.infJump then
 		local hum = drHum()
-		if hum then
-			hum:ChangeState(Enum.HumanoidStateType.Jumping)
-		end
+		if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
 	end
 end)
 
 bind(DRPlayer.CharacterAdded, function()
 	task.wait(1)
 	pcall(applyMovement)
-	if DRState.fly then
-		setFly(true)
-	end
+	if DRState.fly then setFly(true) end
 end)
 
+-- =========================================================
+-- FOX NAME STYLE: Kill Aura no Heartbeat (varre TODOS os NPCs)
+-- =========================================================
 bind(DRRun.Heartbeat, function()
 	local char = drChar()
+
 	if DRState.noclip and char then
 		for _, p in ipairs(char:GetDescendants()) do
-			if p:IsA("BasePart") then
-				p.CanCollide = false
-			end
+			if p:IsA("BasePart") then p.CanCollide = false end
 		end
 	end
+
 	if DRState.aimbot then
 		local npc = closestNPCOnScreen(DRState.aimFov, DRState.aimPart)
 		if npc then
@@ -3387,12 +2325,25 @@ bind(DRRun.Heartbeat, function()
 			end
 		end
 	end
+
+	-- Kill Aura Fox Name: varre TODOS os NPCs dentro do raio e quebra as juntas
 	if DRState.killAura then
-		local npc = closestNPCByDistance(DRState.auraRange)
-		if npc then
-			pcall(function()
-				npc:BreakJoints()
-			end)
+		local hrp0 = drHRP()
+		if hrp0 then
+			for _, m in ipairs(npcCache) do
+				if m.Parent then
+					local hum = m:FindFirstChildOfClass("Humanoid")
+					if hum and hum.Health > 0 then
+						local root = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChild("Head")
+						if root then
+							local d = (root.Position - hrp0.Position).Magnitude
+							if d <= DRState.auraRange then
+								pcall(function() m:BreakJoints() end)
+							end
+						end
+					end
+				end
+			end
 		end
 	end
 end)
@@ -3438,566 +2389,307 @@ end
 
 local function collectAllItems()
 	local hrp0 = drHRP()
-	if not hrp0 then
-		return 0
-	end
+	if not hrp0 then return 0 end
 	local n = 0
 	for _, m in ipairs(itemModels()) do
-		if moveItemTo(m, hrp0.CFrame + hrp0.CFrame.LookVector * 3) then
-			n = n + 1
-		end
+		if moveItemTo(m, hrp0.CFrame + hrp0.CFrame.LookVector * 3) then n += 1 end
 	end
 	return n
 end
 
 G.EstudantXDisconnect = function()
 	for _, conn in ipairs(DRConns) do
-		pcall(function()
-			conn:Disconnect()
-		end)
+		pcall(function() conn:Disconnect() end)
 	end
 	table.clear(DRConns)
 end
+
+-- =========================================================
+-- DEAD RAILS OLD (Build completo)
+-- =========================================================
 
 MultiHub.RegisterGame({ 100070210717024 }, {
 	Name = "Dead Rails OLD",
 	GameIds = { 10206111727 },
 	Build = function(tab)
-		local statusPara
-
+		-- Status
+		local statusSec = tab:AddSection("Status", true)
 		local function detectionText()
 			local parts = {}
-			if DRWorkspace:FindFirstChild("RuntimeItems") then
-				table.insert(parts, "RuntimeItems")
-			end
-			if DRWorkspace:FindFirstChild("ObjectModels") then
-				table.insert(parts, "ObjectModels")
-			end
-			if findTrain() then
-				table.insert(parts, "Train")
-			end
-			if DRRemotes.Store then
-				table.insert(parts, "Store")
-			end
-			if DRRemotes.Actionable then
-				table.insert(parts, "Actionable")
-			end
-			if DRRemotes.SwingMelee then
-				table.insert(parts, "SwingMelee")
-			end
+			if DRWorkspace:FindFirstChild("RuntimeItems") then table.insert(parts, "RuntimeItems") end
+			if DRWorkspace:FindFirstChild("ObjectModels") then table.insert(parts, "ObjectModels") end
+			if findTrain() then table.insert(parts, "Train") end
+			if DRRemotes.Store then table.insert(parts, "Store") end
+			if DRRemotes.Actionable then table.insert(parts, "Actionable") end
+			if DRRemotes.SwingMelee then table.insert(parts, "SwingMelee") end
+			if DRRemotes.RequestStartDrag then table.insert(parts, "RequestStartDrag") end
 			return #parts > 0 and table.concat(parts, ", ") or "nothing detected yet"
 		end
+		local statusPara = statusSec:AddParagraph({ Title = "Detection", Content = detectionText() })
+		task.spawn(function()
+			while MultiHub.Alive and tab do
+				task.wait(3)
+				pcall(function() statusPara:Set({ Title = "Detection", Content = detectionText() }) end)
+			end
+		end)
 
-		local function updateStatus()
-			statusPara:Set({ Title = "Detection", Content = detectionText() })
-		end
-
-		local bonds = tab:AddSection("Bonds", true)
-		statusPara = bonds:AddParagraph({ Title = "Detection", Content = detectionText() })
-		bonds:AddParagraph({
-			Title = "Auto Bond",
-			Content = "Teleports to every bond, equips the Sack and stores it",
-		})
-		bonds:AddToggle({
-			Title = "Auto Bond",
-			Content = "Collect bonds continuously",
+		-- BONDS
+		local bondsSec = tab:AddSection("Bonds", true)
+		bondsSec:AddToggle({
+			Title = "Auto Bond", Content = "Continuous bond collection",
 			Default = false,
 			Callback = function(v)
 				DRState.autoBond = v
-				if v then
-					task.spawn(bondLoop)
-				end
-			end,
-		})
-		bonds:AddButton({
-			Title = "Collect Bonds Now",
-			Content = "One full pass",
-			Callback = function()
-				local n, hasSack = collectBondsOnce()
-				MultiHub.Notify("Bonds", n .. " bonds collected" .. (hasSack and "" or " (Sack not found)"))
-			end,
-		})
-		bonds:AddButton({
-			Title = "Rescan",
-			Content = "Reload remotes and detection",
-			Callback = function()
-				resolveRemotes()
-				updateStatus()
-				MultiHub.Notify("Rescan", detectionText())
-			end,
-		})
-
-		local items = tab:AddSection("Items", true)
-		items:AddToggle({
-			Title = "Item Magnet",
-			Content = "Pull nearby items to you",
-			Default = false,
-			Callback = function(v)
-				DRState.itemMagnet = v
-				if v then
-					task.spawn(magnetLoop)
-				end
-			end,
-		})
-		items:AddSlider({
-			Title = "Magnet Range",
-			Content = "studs",
-			Increment = 5,
-			Min = 10,
-			Max = 150,
-			Default = 30,
-			Callback = function(v)
-				DRState.magnetRange = v
-			end,
-		})
-		items:AddToggle({
-			Title = "Auto Prompts",
-			Content = "Fire ProximityPrompts automatically",
-			Default = false,
-			Callback = function(v)
-				DRState.autoPrompts = v
-				if v then
-					task.spawn(promptLoop)
-				end
-			end,
-		})
-		items:AddButton({
-			Title = "Collect All Items",
-			Content = "Bring every item to you",
-			Callback = function()
-				local n = collectAllItems()
-				MultiHub.Notify("Items", n .. " items moved")
-			end,
-		})
-
-		local train = tab:AddSection("Train", true)
-		train:AddParagraph({
-			Title = "Bring Items To Train",
-			Content = "Moves far items to behind the train",
-		})
-		train:AddToggle({
-			Title = "Auto Bring To Train",
-			Content = "Keep pulling items behind the train",
-			Default = false,
-			Callback = function(v)
-				DRState.bringAuto = v
-				if v then
-					task.spawn(bringLoop)
-				end
-			end,
-		})
-		train:AddSlider({
-			Title = "Behind Distance",
-			Content = "studs behind train",
-			Increment = 1,
-			Min = 10,
-			Max = 120,
-			Default = 30,
-			Callback = function(v)
-				DRState.bringDistance = v
-			end,
-		})
-		train:AddSlider({
-			Title = "Height",
-			Content = "studs above ground",
-			Increment = 1,
-			Min = 1,
-			Max = 20,
-			Default = 3,
-			Callback = function(v)
-				DRState.bringHeight = v
-			end,
-		})
-		train:AddButton({
-			Title = "Bring Items Now",
-			Content = "One pass to the train",
-			Callback = function()
-				local n, found = bringItemsToTrain()
-				if found then
-					MultiHub.Notify("Train", n .. " items moved behind the train")
-				else
-					MultiHub.Notify("Train", "Train not found")
-				end
-			end,
-		})
-
-		local spawner = tab:AddSection("Item Spawner (Beta)", true)
-		spawner:AddParagraph({
-			Title = "Experimental",
-			Content = "Tries server duplication with Store/Pickup. May not work on OLD.",
-		})
-		local itemDropdown
-		local function buildOptions()
-			local set = {}
-			local options = {}
-			for _, name in ipairs(KNOWN_ITEMS) do
-				if not set[name] then
-					set[name] = true
-					table.insert(options, name)
-				end
+				if v then task.spawn(bondLoop) end
 			end
-			for _, m in ipairs(itemModels()) do
-				local n = m.Name:lower()
-				if #n > 0 and not set[n] then
-					set[n] = true
-					table.insert(options, n)
-				end
+		})
+		bondsSec:AddButton({
+			Title = "Collect Bonds Now", Content = "One-shot",
+			Callback = function()
+				local n, sack = collectBondsOnce()
+				MultiHub.Notify("Bonds", n .. " collected (sack: " .. tostring(sack) .. ")")
 			end
-			table.sort(options)
-			return options
-		end
-		itemDropdown = spawner:AddDropdown({
-			Title = "Item",
-			Content = "select item to spawn",
-			Options = buildOptions(),
+		})
+
+		-- COMBAT
+		local combatSec = tab:AddSection("Combat", true)
+		combatSec:AddToggle({
+			Title = "Kill Aura", Content = "BreakJoints all NPCs in range",
+			Default = false,
+			Callback = function(v) DRState.killAura = v end
+		})
+		combatSec:AddSlider({
+			Title = "Aura Range", Content = "studs",
+			Increment = 1, Min = 5, Max = 100, Default = 15,
+			Callback = function(v) DRState.auraRange = v end
+		})
+		combatSec:AddToggle({
+			Title = "Weapon Aura", Content = "Auto swing with tool",
+			Default = false,
+			Callback = function(v) DRState.weaponAura = v end
+		})
+		combatSec:AddSlider({
+			Title = "Weapon Range", Content = "studs",
+			Increment = 1, Min = 5, Max = 60, Default = 20,
+			Callback = function(v) DRState.weaponRange = v end
+		})
+		combatSec:AddToggle({
+			Title = "Aimbot", Content = "Snap to closest on screen",
+			Default = false,
+			Callback = function(v) DRState.aimbot = v end
+		})
+		combatSec:AddSlider({
+			Title = "Aimbot FOV", Content = "pixels",
+			Increment = 10, Min = 40, Max = 600, Default = 220,
+			Callback = function(v) DRState.aimFov = v end
+		})
+		combatSec:AddSlider({
+			Title = "Aimbot Smooth", Content = "0 = snap, 1 = smooth",
+			Increment = 0.05, Min = 0, Max = 1, Default = 0.35,
+			Callback = function(v) DRState.aimSmooth = v end
+		})
+		combatSec:AddDropdown({
+			Title = "Aim Part", Content = "Body part",
+			Options = { "Head", "Torso", "Root" },
+			Default = { "Head" },
+			Callback = function(v) DRState.aimPart = v[1] or "Head" end
+		})
+		combatSec:AddButton({
+			Title = "Kill All NPCs", Content = "BreakJoints everyone",
+			Callback = function()
+				local n = killAllNPCs()
+				MultiHub.Notify("Kill Aura", n .. " NPCs killed")
+			end
+		})
+
+		-- ITEM SPAWNER (Fox Name style)
+		local spawnSec = tab:AddSection("Item Spawner", true)
+		spawnSec:AddDropdown({
+			Title = "Item", Content = "Item name filter",
+			Options = KNOWN_ITEMS,
 			Default = { "bond" },
-			Callback = function(v)
-				if v and v[1] then
-					DRState.spawnItem = v[1]
-				end
-			end,
+			Callback = function(v) if v[1] then DRState.spawnItem = v[1] end end
 		})
-		spawner:AddButton({
-			Title = "Refresh Item List",
-			Content = "Reload dropdown options",
-			Callback = function()
-				local options = buildOptions()
-				itemDropdown:Clear()
-				for _, name in ipairs(options) do
-					itemDropdown:AddOption(name)
-				end
-				local keep = DRState.spawnItem
-				itemDropdown:Set({ keep })
-				MultiHub.Notify("Item List", #options .. " items available")
-			end,
+		spawnSec:AddInput({
+			Title = "Custom Filter", Content = "Type any name",
+			Default = "bond",
+			Callback = function(v) if v ~= "" then DRState.spawnItem = v end end
 		})
-		spawner:AddToggle({
-			Title = "Infinite Spawn",
-			Content = "Keep spawning the selected item",
+		spawnSec:AddToggle({
+			Title = "Spawn Loop", Content = "Continuous spawnAttempt",
 			Default = false,
 			Callback = function(v)
 				DRState.spawnLoop = v
-				if v then
-					task.spawn(spawnLoop)
-				end
-			end,
+				if v then task.spawn(spawnLoop) end
+			end
 		})
-		spawner:AddButton({
-			Title = "Spawn Once",
-			Content = "Single duplication attempt",
+		spawnSec:AddToggle({
+			Title = "Item Spawner", Content = "Fox Name style: pull + collect",
+			Default = false,
+			Callback = function(v)
+				DRState.itemSpawner = v
+				if v then task.spawn(itemSpawnerLoop) end
+			end
+		})
+		spawnSec:AddButton({
+			Title = "Spawn Once", Content = "One-shot spawnAttempt",
 			Callback = function()
-				local fires, found = spawnAttempt(DRState.spawnItem)
-				if found then
-					MultiHub.Notify("Spawn", "Tried " .. fires .. " calls for " .. DRState.spawnItem)
-				else
-					MultiHub.Notify("Spawn", "No " .. DRState.spawnItem .. " found in the world")
-				end
-			end,
+				local fires, ok = spawnAttempt(DRState.spawnItem)
+				MultiHub.Notify("Spawn", fires .. " fires, found: " .. tostring(ok))
+			end
 		})
 
-		local combat = tab:AddSection("Combat", true)
-		combat:AddToggle({
-			Title = "Weapon Aura",
-			Content = "Spam-attacks with the tool in your hand",
+		-- ITEMS
+		local itemsSec = tab:AddSection("Items", true)
+		itemsSec:AddToggle({
+			Title = "Item Magnet", Content = "Pull items to you",
 			Default = false,
 			Callback = function(v)
-				DRState.weaponAura = v
-			end,
+				DRState.itemMagnet = v
+				if v then task.spawn(magnetLoop) end
+			end
 		})
-		combat:AddSlider({
-			Title = "Weapon Range",
-			Content = "studs",
-			Increment = 1,
-			Min = 5,
-			Max = 60,
-			Default = 20,
-			Callback = function(v)
-				DRState.weaponRange = v
-			end,
+		itemsSec:AddSlider({
+			Title = "Magnet Range", Content = "studs",
+			Increment = 1, Min = 5, Max = 150, Default = 30,
+			Callback = function(v) DRState.magnetRange = v end
 		})
-		combat:AddToggle({
-			Title = "Aimbot",
-			Content = "Lock camera on closest NPC",
+		itemsSec:AddToggle({
+			Title = "Auto Prompts", Content = "Fire proximity prompts",
 			Default = false,
 			Callback = function(v)
-				DRState.aimbot = v
-			end,
+				DRState.autoPrompts = v
+				if v then task.spawn(promptLoop) end
+			end
 		})
-		combat:AddSlider({
-			Title = "Aimbot FOV",
-			Content = "field of view",
-			Increment = 10,
-			Min = 40,
-			Max = 800,
-			Default = 220,
-			Callback = function(v)
-				DRState.aimFov = v
-			end,
-		})
-		combat:AddSlider({
-			Title = "Aimbot Smoothness",
-			Content = "%",
-			Increment = 1,
-			Min = 1,
-			Max = 99,
-			Default = 35,
-			Callback = function(v)
-				DRState.aimSmooth = v / 100
-			end,
-		})
-		combat:AddDropdown({
-			Title = "Aim Part",
-			Content = "target part",
-			Options = { "Head", "Torso", "HumanoidRootPart" },
-			Default = { "Head" },
-			Callback = function(v)
-				if v and v[1] then
-					DRState.aimPart = v[1]
-				end
-			end,
-		})
-		combat:AddToggle({
-			Title = "NPC Aura",
-			Content = "BreakJoints nearby NPCs",
+		itemsSec:AddToggle({
+			Title = "Bring Items To Train", Content = "Auto loop every 5s",
 			Default = false,
 			Callback = function(v)
-				DRState.killAura = v
-			end,
+				DRState.bringAuto = v
+				if v then task.spawn(bringLoop) end
+			end
 		})
-		combat:AddSlider({
-			Title = "NPC Aura Range",
-			Content = "studs",
-			Increment = 1,
-			Min = 5,
-			Max = 80,
-			Default = 15,
-			Callback = function(v)
-				DRState.auraRange = v
-			end,
+		itemsSec:AddSlider({
+			Title = "Bring Distance", Content = "studs ahead",
+			Increment = 1, Min = 5, Max = 100, Default = 30,
+			Callback = function(v) DRState.bringDistance = v end
 		})
-		combat:AddButton({
-			Title = "Kill All NPCs",
-			Content = "BreakJoints on every NPC",
+		itemsSec:AddSlider({
+			Title = "Bring Height", Content = "studs up",
+			Increment = 1, Min = 0, Max = 20, Default = 3,
+			Callback = function(v) DRState.bringHeight = v end
+		})
+		itemsSec:AddButton({
+			Title = "Collect All Items", Content = "Teleport all to you",
 			Callback = function()
-				local n = killAllNPCs()
-				MultiHub.Notify("Combat", n .. " NPCs hit")
-			end,
+				local n = collectAllItems()
+				MultiHub.Notify("Items", n .. " moved")
+			end
 		})
 
-		local visual = tab:AddSection("Visual", true)
-		visual:AddToggle({
-			Title = "ESP Players",
-			Content = "Name, health and distance",
+		-- MOVEMENT
+		local moveSec = tab:AddSection("Movement", true)
+		moveSec:AddToggle({
+			Title = "Speed", Content = "Custom walkspeed",
 			Default = false,
-			Callback = function(v)
-				DRState.espPlayers = v
-			end,
+			Callback = function(v) DRState.speedOn = v; applyMovement() end
 		})
-		visual:AddToggle({
-			Title = "ESP NPCs",
-			Content = "Zombies and enemies",
-			Default = false,
-			Callback = function(v)
-				DRState.espNpcs = v
-			end,
+		moveSec:AddSlider({
+			Title = "Speed Value", Content = "studs/s",
+			Increment = 1, Min = 16, Max = 200, Default = 32,
+			Callback = function(v) DRState.speed = v; applyMovement() end
 		})
-		visual:AddToggle({
-			Title = "ESP Items",
-			Content = "Items on the ground",
+		moveSec:AddToggle({
+			Title = "Jump", Content = "Custom jump power",
 			Default = false,
-			Callback = function(v)
-				DRState.espItems = v
-			end,
+			Callback = function(v) DRState.jumpOn = v; applyMovement() end
+		})
+		moveSec:AddSlider({
+			Title = "Jump Value", Content = "power",
+			Increment = 5, Min = 50, Max = 500, Default = 100,
+			Callback = function(v) DRState.jump = v; applyMovement() end
+		})
+		moveSec:AddToggle({
+			Title = "Infinite Jump", Content = "Jump anytime",
+			Default = false,
+			Callback = function(v) DRState.infJump = v end
+		})
+		moveSec:AddToggle({
+			Title = "Noclip", Content = "Walk through walls",
+			Default = false,
+			Callback = function(v) DRState.noclip = v end
+		})
+		moveSec:AddToggle({
+			Title = "Fly", Content = "WASD + Space/Shift",
+			Default = false,
+			Callback = function(v) setFly(v) end
+		})
+		moveSec:AddSlider({
+			Title = "Fly Speed", Content = "studs/s",
+			Increment = 5, Min = 20, Max = 500, Default = 120,
+			Callback = function(v) DRState.flySpeed = v end
 		})
 
-		local move = tab:AddSection("Movement", true)
-		move:AddToggle({
-			Title = "Speed",
-			Content = "Extra walkspeed",
+		-- ESP
+		local espSec = tab:AddSection("ESP", true)
+		espSec:AddToggle({
+			Title = "ESP NPCs", Content = "Show NPC name/hp/dist",
 			Default = false,
-			Callback = function(v)
-				DRState.speedOn = v
-				applyMovement()
-			end,
+			Callback = function(v) DRState.espNpcs = v end
 		})
-		move:AddSlider({
-			Title = "WalkSpeed",
-			Content = "studs/s",
-			Increment = 2,
-			Min = 16,
-			Max = 200,
-			Default = 32,
-			Callback = function(v)
-				DRState.speed = v
-				applyMovement()
-			end,
-		})
-		move:AddToggle({
-			Title = "Jump Boost",
-			Content = "Higher jump",
+		espSec:AddToggle({
+			Title = "ESP Players", Content = "Show player name/hp/dist",
 			Default = false,
-			Callback = function(v)
-				DRState.jumpOn = v
-				applyMovement()
-			end,
+			Callback = function(v) DRState.espPlayers = v end
 		})
-		move:AddSlider({
-			Title = "JumpPower",
-			Content = "power",
-			Increment = 5,
-			Min = 50,
-			Max = 300,
-			Default = 100,
-			Callback = function(v)
-				DRState.jump = v
-				applyMovement()
-			end,
-		})
-		move:AddToggle({
-			Title = "Infinite Jump",
-			Content = "Jump in mid-air",
+		espSec:AddToggle({
+			Title = "ESP Items", Content = "Show item name/dist",
 			Default = false,
-			Callback = function(v)
-				DRState.infJump = v
-			end,
-		})
-		move:AddToggle({
-			Title = "Fly",
-			Content = "Joystick/WASD to move, camera to steer",
-			Default = false,
-			Callback = setFly,
-		})
-		move:AddSlider({
-			Title = "Fly Speed",
-			Content = "studs/s",
-			Increment = 10,
-			Min = 50,
-			Max = 500,
-			Default = 120,
-			Callback = function(v)
-				DRState.flySpeed = v
-			end,
-		})
-		move:AddButton({
-			Title = "Fly Up",
-			Content = "Go up while flying",
-			Callback = function()
-				flyVertical(1)
-			end,
-		})
-		move:AddButton({
-			Title = "Fly Down",
-			Content = "Go down while flying",
-			Callback = function()
-				flyVertical(-1)
-			end,
-		})
-		move:AddToggle({
-			Title = "Noclip",
-			Content = "Walk through walls",
-			Default = false,
-			Callback = function(v)
-				DRState.noclip = v
-			end,
+			Callback = function(v) DRState.espItems = v end
 		})
 
-		local util = tab:AddSection("Utilities", true)
-		local savedPara = util:AddParagraph({ Title = "Saved Position", Content = "None" })
-		util:AddButton({
-			Title = "Save Position",
-			Content = "Store your current spot",
-			Callback = function()
-				local hrp0 = drHRP()
-				if hrp0 then
-					DRState.savedPos = hrp0.CFrame
-					savedPara:Set({ Title = "Saved Position", Content = "Saved" })
-					MultiHub.Notify("Position", "Saved")
-				end
-			end,
-		})
-		util:AddButton({
-			Title = "Return Position",
-			Content = "Teleport back",
-			Callback = function()
-				local hrp0 = drHRP()
-				if hrp0 and DRState.savedPos then
-					hrp0.CFrame = DRState.savedPos
-					MultiHub.Notify("Position", "Returned")
-				else
-					MultiHub.Notify("Position", "No saved position")
-				end
-			end,
-		})
-		util:AddInput({
-			Title = "Player Name",
-			Content = "to teleport to",
+		-- TELEPORT
+		local tpSec = tab:AddSection("Teleport", true)
+		tpSec:AddInput({
+			Title = "Player Name", Content = "Target player",
 			Default = "",
-			Callback = function(v)
-				DRState.tpName = v
-			end,
+			Callback = function(v) DRState.tpName = v end
 		})
-		util:AddButton({
-			Title = "Teleport To Player",
-			Content = "Uses the name above",
+		tpSec:AddButton({
+			Title = "Teleport To Player", Content = "Go to player",
 			Callback = function()
-				local name = tostring(DRState.tpName or ""):lower()
-				for _, plr in ipairs(DRPlayers:GetPlayers()) do
-					if plr ~= DRPlayer and plr.Character and plr.Name:lower():find(name, 1, true) then
-						local part = plr.Character:FindFirstChild("HumanoidRootPart")
-						local hrp0 = drHRP()
-						if part and hrp0 then
-							hrp0.CFrame = part.CFrame
-							MultiHub.Notify("Teleport", "Moved to " .. plr.Name)
-						end
-						return
+				local target = DRPlayers:FindFirstChild(DRState.tpName)
+				if target and target.Character then
+					local hrp = target.Character:FindFirstChild("HumanoidRootPart")
+					local myHrp = drHRP()
+					if hrp and myHrp then
+						myHrp.CFrame = hrp.CFrame + Vector3.new(0, 3, 3)
+						MultiHub.Notify("Teleport", "Moved to " .. target.Name)
 					end
+				else
+					MultiHub.Notify("Teleport", "Player not found")
 				end
-				MultiHub.Notify("Teleport", "Player not found")
-			end,
+			end
 		})
-		util:AddButton({
-			Title = "Respawn",
-			Content = "Respawn now",
+		tpSec:AddButton({
+			Title = "Teleport To Train", Content = "Go to train",
 			Callback = function()
-				local hum = drHum()
-				if hum then
-					hum.Health = 0
+				local train = findTrain()
+				local myHrp = drHRP()
+				if train and myHrp then
+					local base = modelCFrame(train)
+					if base then
+						myHrp.CFrame = base * CFrame.new(0, 5, 15)
+						MultiHub.Notify("Teleport", "Moved to train")
+					end
+				else
+					MultiHub.Notify("Teleport", "Train not found")
 				end
-			end,
-		})
-		util:AddButton({
-			Title = "Rejoin",
-			Content = "Back to the same server",
-			Callback = function()
-				pcall(function()
-					DRTeleport:TeleportToPlaceInstance(game.PlaceId, game.JobId, DRPlayer)
-				end)
-			end,
+			end
 		})
 	end,
 })
 
-function MultiHub.Finish()
-	local about = Window:CreateTab({ Name = "About" })
-	local info = about:AddSection("Estudant Project X", true)
-	info:AddParagraph({ Title = "Version", Content = MultiHub.Version })
-	info:AddParagraph({ Title = "UI", Content = "Speed Hub X 5.0.0" })
-	info:AddParagraph({ Title = "Games", Content = "Dead Rails OLD" })
-	local games = about:AddSection("Supported Games", true)
-	for _, def in ipairs(MultiHub.GameList) do
-		local ids = {}
-		for _, id in ipairs(def.PlaceIds or {}) do
-			table.insert(ids, tostring(id))
-		end
-		games:AddParagraph({ Title = def.Name, Content = "PlaceId " .. table.concat(ids, ", ") })
-	end
-	MultiHub.RefreshHome()
-	local current = MultiHub.CurrentDef()
-	if current then
-		MultiHub.Notify("Estudant Project X", "Loaded in " .. current.Name)
-	else
-		MultiHub.Notify("Estudant Project X", "Not supported yet • PlaceId " .. tostring(game.PlaceId) .. " • GameId " .. tostring(game.GameId))
-	end
-end
-
-MultiHub.Finish()
+-- Fim
+MultiHub.Notify("Estudant Project X", "v" .. MultiHub.Version .. " loaded • Credits To Speed Hub X!")
